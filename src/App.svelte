@@ -3,6 +3,7 @@
   import AppShell from './lib/components/AppShell.svelte';
   import AboutModal from './lib/components/AboutModal.svelte';
   import SupportModal from './lib/components/SupportModal.svelte';
+  import BenchMode from './lib/bench/BenchMode.svelte';
   import { navStore } from './lib/stores/navigation.svelte.js';
   import { detectSystemLocale } from './lib/stores/locale.svelte.js';
   import SketchView from './lib/views/SketchView.svelte';
@@ -26,7 +27,7 @@
 
   const views = {
     favorites:  FavoritesView,
-	sketch: SketchView,
+    sketch:     SketchView,
     resistors:  ResistorsView,
     capacitors: CapacitorsView,
     inductors:  InductorsView,
@@ -48,42 +49,46 @@
   });
 </script>
 
-<AppShell onOpenAbout={() => showAbout = true}>
-  {#if currentView === FavoritesView}
-    <FavoritesView />
-  {:else if currentView === SketchView}
-    <SketchView />
-  {:else if currentView === ResistorsView}
-    <ResistorsView />
-  {:else if currentView === CapacitorsView}
-    <CapacitorsView />
-  {:else if currentView === InductorsView}
-    <InductorsView />
-  {:else if currentView === BmsView}
-    <BmsView />
-  {:else if currentView === TransistorsView}
-    <TransistorsView />
-  {:else if currentView === SettingsView}
-    <SettingsView />
-  {:else if currentView === PinoutsView}
-    {#key navStore.pinoutKey}
-      <PinoutsView 
-        initialTab={navStore.payload?.pinoutTab || 'connectors'} 
-        initialId={navStore.payload?.pinoutId || ''} 
-      />
-    {/key}
-  {:else if currentView === SmdSearchView}
-    <SmdSearchView />
-  {:else if currentView === BoardViewView}
-    <BoardViewView />
-  {:else if currentView === DatabaseView}
-    <DatabaseView />
-  {:else if currentView === GuidesView}
-    <GuidesView />
-  {:else}
-    <DatasheetsView />
-  {/if}
-</AppShell>
+{#if navStore.benchMode}
+  <BenchMode onExit={() => navStore.exitBench()} />
+{:else}
+  <AppShell onOpenAbout={() => showAbout = true}>
+    {#if currentView === FavoritesView}
+      <FavoritesView />
+    {:else if currentView === SketchView}
+      <SketchView />
+    {:else if currentView === ResistorsView}
+      <ResistorsView />
+    {:else if currentView === CapacitorsView}
+      <CapacitorsView />
+    {:else if currentView === InductorsView}
+      <InductorsView />
+    {:else if currentView === BmsView}
+      <BmsView />
+    {:else if currentView === TransistorsView}
+      <TransistorsView />
+    {:else if currentView === SettingsView}
+      <SettingsView />
+    {:else if currentView === PinoutsView}
+      {#key navStore.pinoutKey}
+        <PinoutsView 
+          initialTab={navStore.payload?.pinoutTab || 'connectors'} 
+          initialId={navStore.payload?.pinoutId || ''} 
+        />
+      {/key}
+    {:else if currentView === SmdSearchView}
+      <SmdSearchView />
+    {:else if currentView === BoardViewView}
+      <BoardViewView />
+    {:else if currentView === DatabaseView}
+      <DatabaseView />
+    {:else if currentView === GuidesView}
+      <GuidesView />
+    {:else}
+      <DatasheetsView />
+    {/if}
+  </AppShell>
+{/if}
 
 <AboutModal
   open={showAbout}

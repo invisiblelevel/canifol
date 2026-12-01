@@ -21,12 +21,21 @@ export const SECTIONS = [
 let current = $state('transistors');
 let payload = $state(null);
 let pinoutKey = $state(0);
+let benchMode = $state(false);
 
 export const navStore = {
   get current() { return current; },
   set current(value) {
-    if (SECTIONS.some((s) => s.id === value)) current = value;
+    if (SECTIONS.some((s) => s.id === value)) {
+      current = value;
+      benchMode = false;
+    }
   },
+  get benchMode() { return benchMode; },
+  set benchMode(value) { benchMode = Boolean(value); },
+  enterBench() { benchMode = true; },
+  exitBench() { benchMode = false; },
+
   get payload() { return payload; },
   setPayload(value) {
     payload = value;
@@ -34,18 +43,19 @@ export const navStore = {
   clearPayload() {
     payload = null;
   },
-  
+
   get pinoutKey() { return pinoutKey; },
   forcePinoutReload() { pinoutKey++; },
 
   setSettings() {
     current = 'settings';
+    benchMode = false;
   },
-  
+
   // Возвращает секции, доступные для текущей локали
   get visibleSections() {
     return SECTIONS.filter(s => !s.locales || s.locales.includes(localeStore.current));
   },
-  
+
   sections: SECTIONS
 };

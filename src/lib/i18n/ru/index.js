@@ -8,6 +8,7 @@ import { help } from './help.js';
 import { favorites } from './favorites.js';
 import { guides } from './guides.js';
 import { sketch } from './sketch.js';
+import { bench } from './bench.js';
 
 export const ru = {
   ...common,
@@ -19,5 +20,6 @@ export const ru = {
   ...help,
   ...favorites,
   ...guides,
-  ...sketch //
+  ...sketch,
+  ...bench
 };

@@ -183,37 +183,54 @@ pub async fn fetch_videos(session: &BiliSession, uid: u64, page: u32) -> Result<
         ("platform".to_string(), "web".to_string()),
         ("web_location".to_string(), "333.1387".to_string()),
         ("order_avoided".to_string(), "true".to_string()),
+        // Добавляем параметры, которые часто требуются для прохождения风控
+        ("special_type".to_string(), "0".to_string()),
+        ("index".to_string(), "0".to_string()),
+        // Эти base64-строки у тебя уже были, оставляем
         ("dm_img_str".to_string(), "V2ViR0wgMS4wIChPcGVuR0wgRVMgMi4wIENocm9taXVtKQ".to_string()),
         ("dm_cover_img_str".to_string(), "QU5HTEUgKEludGVsLCBJbnRlbChSKSBVSEQgR3JhcGhpY3MgNjMwICgweDAwMDAzRTlCKSBEaXJlY3QzRDExIHZzXzVfMCBwc181XzApLCBvciBzaW1pbGFy".to_string()),
+        // Добавляем dm_img_inter, если он нужен для связки
+        ("dm_img_inter".to_string(), r#"{"ds":[],"wh":[0,0,0],"of":[0,0,0]}"#.to_string()),
     ];
     let query = sign_params(&params, &session.mixin_key);
     let url = format!("{}?{}", SEARCH_URL, query);
 
+    // Добавляем заголовки, которые явно требует B站 для этого эндпоинта
     let res = session.client.get(&url)
         .header("User-Agent", BROWSER_UA)
         .header("Referer", format!("https://space.bilibili.com/{}/upload/video", uid))
         .header("Origin", "https://space.bilibili.com")
+        // Этот заголовок важен для новых проверок устройства
+        .header("x-bili-device-req-json", r#"{"platform":"web","play_type":0}"#)
         .header("Cookie", format!("buvid3={}; buvid4={}; bili_ticket={}", session.buvid3, session.buvid4, session.ticket))
         .send().await.map_err(|e| format!("Search request error: {}", e))?;
 
     if res.status() == 412 {
+        // Не спамим сразу, даем сигнал наверх
         return Err("RISK_CONTROL".to_string());
     }
 
     let status = res.status();
     let text = res.text().await.map_err(|e| format!("Search response error: {}", e))?;
+    
+    // Если пришел -352 в теле, это тоже风控, но иногда он лечится сменой тикета/паузой
+    if text.contains("-352") || text.contains("\"code\":-412") {
+         return Err("RISK_CONTROL".to_string());
+    }
+    
     ensure_success(status, &text, "search")?;
 
     let search: SearchResponse = serde_json::from_str(&text)
         .map_err(|e| format!("Search parse error: {} ({})", e, text.chars().take(120).collect::<String>()))?;
 
-    // Bilibili reports risk-control in the JSON body (HTTP 200, code -352/-412).
     if search.code == -412 || search.code == -352 {
         return Err("RISK_CONTROL".to_string());
     }
     if search.code != 0 {
         return Err(format!("Bilibili API error {}: {}", search.code, search.message));
     }
+    
+    // ... остальной код парсинга без изменений
     let data = search.data.ok_or_else(|| "Bilibili returned no data".to_string())?;
 
     let mut guides = Vec::new();
