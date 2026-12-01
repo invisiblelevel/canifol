@@ -4,14 +4,14 @@
 
 <h1>Canifol</h1>
 
-<p><strong>Cross-platform electronics repair toolkit — calculators, datasheets, pinouts, SMD database, BoardView, sketch pad, RSS and a 10+ GB Knowledge Base.</strong></p>
+<p><strong>Cross-platform electronics repair toolkit — calculators, datasheets, pinouts, SMD database, BoardView, sketch pad, RSS, Bench Mode (beta) and a 10+ GB Knowledge Base.</strong></p>
 
-<p><em>Кросс-платформенный инструмент ремонтника — калькуляторы, даташиты, распиновки, SMD-база, BoardView, набросок схем, RSS и База знаний на 10+ ГБ.</em></p>
+<p><em>Кросс-платформенный инструмент ремонтника — калькуляторы, даташиты, распиновки, SMD-база, BoardView, набросок схем, RSS, Макетный режим (бета) и База знаний на 10+ ГБ.</em></p>
 
-<p><em>跨平台电子维修工具包 — 计算器、数据表、引脚图、SMD 数据库、BoardView、草图板、RSS 和 10+ GB 知识库。</em></p>
+<p><em>跨平台电子维修工具包 — 计算器、数据表、引脚图、SMD 数据库、BoardView、草图板、RSS、实验电路板（测试版）和 10+ GB 知识库。</em></p>
 
 <p>
-  <a href="https://github.com/invisiblelevel/canifol/releases"><img src="https://img.shields.io/badge/version-1.6.2-blue.svg" alt="Version 1.6.2" /></a>
+  <a href="https://github.com/invisiblelevel/canifol/releases"><img src="https://img.shields.io/badge/version-1.7.0-blue.svg" alt="Version 1.7.0" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Android%20%7C%20Linux-0078D6.svg" alt="Windows, Android, Linux" />
   <a href="https://tauri.app/"><img src="https://img.shields.io/badge/tauri-2-24C8DB.svg" alt="Tauri 2" /></a>
@@ -44,11 +44,18 @@
 
 ## English
 
-Canifol is a free toolkit for electronics repair technicians. It combines component calculators, datasheet search, pinouts, an SMD code database, a full-featured **BoardView**, a **sketch pad** for drawing schematics, an **RSS feed** with repair videos, and a **Knowledge Base** — all inside one app. After the first launch it works fully offline.
+Canifol is a free toolkit for electronics repair technicians. It combines component calculators, datasheet search, pinouts, an SMD code database, a full-featured **BoardView**, a **sketch pad** for drawing schematics, a **Bench Mode** circuit sandbox (beta), an **RSS feed** with repair videos, and a **Knowledge Base** — all inside one app. After the first launch it works fully offline.
 
 **Available on Windows, Android and Linux.** The desktop build ships as a standard Windows installer (`.exe`), the mobile build as a standalone Android APK (`.apk`), and the Linux build as `.deb`, `.rpm` and `.AppImage` (auto-built via GitHub Actions). All files are attached to every release.
 
-### What's new in 1.6.2
+### What's new in 1.7.0
+
+- **Bench Mode (Beta)** — interactive breadboard canvas with `+V` and `GND` rails, snap grid, zoom/pan, touch and pinch support, context menu, and two themes (*Amber* and *Cobalt*).
+- **Virtual Bench PSU & UT33A+ Multimeter** — adjustable PSU (`0–30 V`, current limit, `CV`/`CC` modes, circuit status and `+V`/`GND` probes) paired with a `UT33A+` multimeter (`DC V`, `AC V`, `Ω`, continuity with sound icon, diode, capacitance) and draggable snapping probes.
+- **Circuit Solver & IC Engine** — Union-Find net analysis, node voltage/current propagation, short-circuit and overload detection, parameterized BJT/MOSFET behavior (`hfe`, `vceSat`, `rdsOn`), and an initial IC behavioral engine (`chips/engine.ts`) covering regulators, `555` timers, op-amps/comparators, logic gates, drivers, optocouplers, and pin-based fallbacks.
+- **Multilingual UI & Inspector Fixes** — localized in Russian, English and Chinese (`NEW` + `BETA` badge in navigation) with clean parameter labels and layout fixes in the part inspector.
+
+#### Also included from 1.6.2
 
 - **Portable builds fixed** — datasheet API credentials are embedded at compile time from `src-tauri/.env` or CI secrets, so a portable `.exe`/APK can search DigiKey, LCSC, Farnell and TME without a local `.env` file.
 - **30 new pinouts** — 10 BIOS/firmware SPI flash chips (W25Q32JV, W25Q64JV, W25Q128JV, W25Q256JV, MX25L6406E, MX25L12835F, GD25Q64C, GD25Q128C, SST25VF016B, EN25Q128), 10 import ICs (MAX7219, DS1307, PCF8591, MAX3232, 74HC165, ACS712, MAX6675, TP4056, NCP1117, LM2576) and 10 Soviet ICs (K155LE1, K155LA1, K155LN1, K555ID7, K555IR1, K555LP5, K555LI1, K155IE6, KR544UD1, K157UD2).
@@ -77,6 +84,7 @@ Canifol is a free toolkit for electronics repair technicians. It combines compon
 - **Favorites** — save SMD codes, pinouts, and datasheets. Offline PDF support.
 - **BoardView** — open `.fz`, `.cae`, `.cad`, `.bdv`, `.asc`, `.pcb`, `.tvw` and `.brd`, highlight nets, search components, toggle TOP / BOTTOM / Both layers, three color themes (Canifol, OpenBoardView, Light).
 - **Sketch pad** — draw schematics with pencil/wire/point/text, stamp components, load a PCB photo as background, pan/zoom/pinch, export to PNG.
+- **Bench Mode (Beta)** — breadboard simulation with PSU, `UT33A+` multimeter, draggable probes, parameterized transistors, and behavioral IC simulation.
 - **RSS feed** — YouTube videos (RU/EN) and Bilibili videos (ZH) from repair channels. Native fullscreen on Android, iframe on desktop.
 - **Knowledge Base** — 6,000+ schematics and BoardViews (10+ GB) for laptops, GPUs and consoles. Synced from Google Drive with MEGA fallback, smart search (by model, category and file name), built-in PDF and BoardView viewers. Download the whole base for offline use with progress, speed and ETA.
 - **Localization** — English, Russian and Chinese, with automatic system language detection.
@@ -90,8 +98,8 @@ Tauri 2 · Svelte 5 (runes) · Rust · Vite · `svelte-pdf-view` · `pcbrepair` 
 
 | Platform | File | How |
 | --- | --- | --- |
-| **Windows** | `Canifol_1.6.2_x64-setup.exe` | Download from [Releases](https://github.com/invisiblelevel/canifol/releases) and run the installer. |
-| **Android** | `Canifol v1.6.2.apk` | Download the APK, allow installation from unknown sources, install. |
+| **Windows** | `Canifol_1.7.0_x64-setup.exe` | Download from [Releases](https://github.com/invisiblelevel/canifol/releases) and run the installer. |
+| **Android** | `Canifol v1.7.0.apk` | Download the APK, allow installation from unknown sources, install. |
 | **Linux** | `.deb`, `.rpm`, `.AppImage` | Download from Releases. For AppImage: `chmod +x` and run. |
 
 ### Build from source
@@ -116,11 +124,18 @@ npm run tauri android build -- --apk --debug   # debug APK
 
 ## Русский
 
-Canifol — бесплатный инструмент для ремонтников электроники. Калькуляторы компонентов, поиск даташитов, распиновки, база SMD-кодов, полноценный **BoardView**, **набросок схем**, **RSS-лента** с видео по ремонту и **База знаний** — всё в одном приложении. После первого запуска работает полностью офлайн.
+Canifol — бесплатный инструмент для ремонтников электроники. Калькуляторы компонентов, поиск даташитов, распиновки, база SMD-кодов, полноценный **BoardView**, **набросок схем**, **Макетный режим (бета)**, **RSS-лента** с видео по ремонту и **База знаний** — всё в одном приложении. После первого запуска работает полностью офлайн.
 
 **Доступно на Windows, Android и Linux.** Десктопная версия поставляется как обычный установщик (`.exe`), мобильная — как отдельный APK (`.apk`), Linux — как `.deb`, `.rpm` и `.AppImage` (автосборка через GitHub Actions). Все файлы прикрепляются к каждому релизу.
 
-### Что нового в 1.6.2
+### Что нового в 1.7.0
+
+- **Макетный режим (Бета)** — интерактивная макетная плата с шинами `+V` и `GND`, привязкой к сетке, зумом/панорамированием, поддержкой тача и пинч-зума, контекстным меню и двумя темами (*Канифоль* и *Лаборатория*).
+- **Виртуальные БП и мультиметр `UT33A+`** — лабораторный БП (`0–30 В`, ограничение тока, режимы `CV`/`CC`, статус цепи и щупы `+V`/`GND`) плюс мультиметр `UT33A+` (`DC V`, `AC V`, `Ω`, прозвонка со звуковым индикатором, диод, ёмкость) и перетаскиваемые щупы с примагничиванием к точкам.
+- **Симулятор цепей и движок микросхем** — поиск цепей через Union-Find, расчёт напряжений и токов, детекция КЗ и перегрузок, параметрические модели транзисторов (`hfe`, `vceSat`, `rdsOn`) и базовая поведенческая логика микросхем (`chips/engine.ts`: стабилизаторы, `555`, ОУ/компараторы, логика, драйверы, оптопары и фолбэк по выводам).
+- **Локализация и инспектор параметров** — перевод на русский, английский и китайский языки (бейджи `NEW` + `BETA` в навигации), читаемые подписи параметров и исправленная вёрстка поля ввода в панели выбранного элемента.
+
+#### Также включены исправления 1.6.2
 
 - **Починены портативные сборки** — ключи API даташитов вшиваются при компиляции из `src-tauri/.env` или секретов CI, поэтому портативный `.exe`/APK ищет даташиты на DigiKey, LCSC, Farnell и TME без локального `.env`.
 - **30 новых распиновок** — 10 микросхем BIOS/прошивок SPI Flash (W25Q32JV, W25Q64JV, W25Q128JV, W25Q256JV, MX25L6406E, MX25L12835F, GD25Q64C, GD25Q128C, SST25VF016B, EN25Q128), 10 импортных (MAX7219, DS1307, PCF8591, MAX3232, 74HC165, ACS712, MAX6675, TP4056, NCP1117, LM2576) и 10 советских (К155ЛЕ1, К155ЛА1, К155ЛН1, К555ИД7, К555ИР1, К555ЛП5, К555ЛИ1, К155ИЕ6, КР544УД1, К157УД2).
@@ -149,6 +164,7 @@ Canifol — бесплатный инструмент для ремонтник�
 - **Избранное** — сохранение SMD-кодов, распиновок и даташитов. Офлайн-доступ к PDF.
 - **BoardView** — открытие `.fz`, `.cae`, `.cad`, `.bdv`, `.asc`, `.pcb`, `.tvw` и `.brd`, подсветка цепей, поиск компонентов, слои TOP / BOTTOM / Оба, три цветовые темы (Canifol, OpenBoardView, Light).
 - **Набросок** — рисование схем карандашом/проводом/точкой/текстом, штампы компонентов, загрузка фото платы как фона, зум/панорамирование/пинч, экспорт в PNG.
+- **Макетный режим (Бета)** — макетная плата с БП, мультиметром `UT33A+`, перетаскиваемыми щупами, параметрическими транзисторами и базовой логикой микросхем.
 - **RSS-лента** — видео с YouTube (RU/EN) и Bilibili (ZH) каналов по ремонту. Нативный фуллскрин на Android, iframe на десктопе.
 - **База знаний** — 6 000+ схем и BoardView (10+ ГБ) для ноутбуков, видеокарт и консолей. Синхронизируется с Google Drive (фоллбэк на MEGA), умный поиск (по модели, категории и имени файла), встроенный просмотр PDF и BoardView. Скачивание всей базы офлайн с прогрессом, скоростью и ETA.
 - **Локализация** — русский, английский, китайский. Автоопределение языка системы.
@@ -162,8 +178,8 @@ Tauri 2 · Svelte 5 (руны) · Rust · Vite · `svelte-pdf-view` · `pcbrepai
 
 | Платформа | Файл | Как установить |
 | --- | --- | --- |
-| **Windows** | `Canifol_1.6.2_x64-setup.exe` | Скачать из [Releases](https://github.com/invisiblelevel/canifol/releases) и запустить установщик. |
-| **Android** | `Canifol v1.6.2.apk` | Скачать APK, разрешить установку из неизвестных источников, установить. |
+| **Windows** | `Canifol_1.7.0_x64-setup.exe` | Скачать из [Releases](https://github.com/invisiblelevel/canifol/releases) и запустить установщик. |
+| **Android** | `Canifol v1.7.0.apk` | Скачать APK, разрешить установку из неизвестных источников, установить. |
 | **Linux** | `.deb`, `.rpm`, `.AppImage` | Скачать из Releases. Для AppImage: `chmod +x` и запустить. |
 
 ### Сборка из исходников
@@ -173,7 +189,7 @@ git clone https://github.com/invisiblelevel/canifol.git
 cd canifol
 npm install
 
-npm run tauri dev                              # разработка
+npm run tauri dev                              # 开发模式
 npm run tauri build                            # релиз (Windows)
 npm run tauri build -- --no-bundle             # только exe
 npm run tauri android build -- --apk           # релиз (Android APK)
@@ -188,11 +204,18 @@ npm run tauri android build -- --apk --debug   # debug APK
 
 ## 中文
 
-Canifol 是一款免费的电子维修技术人员工具。内置元器件计算器、数据表搜索、引脚图、SMD 代码数据库、功能齐全的 **BoardView**、**草图板**（绘制原理图）、**RSS 订阅**（维修视频）以及 **知识库**。首次启动后完全支持离线使用。
+Canifol 是一款免费的电子维修技术人员工具。内置元器件计算器、数据表搜索、引脚图、SMD 代码数据库、功能齐全的 **BoardView**、**草图板**（绘制原理图）、**实验电路板（测试版）**、**RSS 订阅**（维修视频）以及 **知识库**。首次启动后完全支持离线使用。
 
 **支持 Windows、Android 和 Linux。** 桌面版为标准 Windows 安装程序 (`.exe`)，移动版为独立的 Android APK (`.apk`)，Linux 版为 `.deb`、`.rpm` 和 `.AppImage`（通过 GitHub Actions 自动构建）。所有文件均附在每次发布中。
 
-### 1.6.2 新功能与修复
+### 1.7.0 新功能与修复
+
+- **实验电路板（测试版）** — 交互式面包板画布，支持 `+V` 和 `GND` 电源轨、吸附网格、缩放/平移、触摸与双指缩放、上下文菜单以及两种主题（琥珀色与钴蓝色）。
+- **虚拟电源与 `UT33A+` 万用表** — 可调直流电源（`0–30 V`、限流、`CV`/`CC` 模式、回路状态与 `+V`/`GND` 探针）搭配 `UT33A+` 万用表（`DC V`、`AC V`、`Ω`、通断蜂鸣图标、二极管、电容）及可拖动吸附探针。
+- **电路求解器与芯片引擎** — 基于 Union-Find 的网络分析、节点电压/电流传播、短路与过载检测、参数化三极管/MOSFET 模型（`hfe`、`vceSat`、`rdsOn`）以及初步的芯片行为引擎（`chips/engine.ts`，涵盖稳压器、`555` 定时器、运放/比较器、逻辑门、驱动器、光耦及按引脚回退）。
+- **多语言界面与参数面板修复** — 支持俄语、英语和中文（导航栏带 `NEW` + `BETA` 标识），并修复了选中元件面板中的参数标签显示与输入框裁剪。
+
+#### 同时包含 1.6.2 新功能与修复
 
 - **修复便携版** — 数据表 API 密钥在编译时从 `src-tauri/.env` 或 CI Secrets 嵌入，便携版 `.exe`/APK 无需本地 `.env` 即可搜索 DigiKey、LCSC、Farnell 和 TME。
 - **新增 30 个引脚图** — 10 个 BIOS/固件 SPI 闪存（W25Q32JV、W25Q64JV、W25Q128JV、W25Q256JV、MX25L6406E、MX25L12835F、GD25Q64C、GD25Q128C、SST25VF016B、EN25Q128）、10 个进口芯片（MAX7219、DS1307、PCF8591、MAX3232、74HC165、ACS712、MAX6675、TP4056、NCP1117、LM2576）和 10 个苏联芯片（K155LE1、K155LA1、K155LN1、K555ID7、K555IR1、K555LP5、K555LI1、K155IE6、KR544UD1、K157UD2）。
@@ -221,6 +244,7 @@ Canifol 是一款免费的电子维修技术人员工具。内置元器件计算
 - **收藏夹** — 保存 SMD 代码、引脚图和数据表。支持离线 PDF。
 - **BoardView** — 打开 `.fz`、`.cae`、`.cad`、`.bdv`、`.asc`、`.pcb`、`.tvw` 和 `.brd` 文件，高亮网络，搜索元器件，切换 TOP / BOTTOM / 两者图层，三种配色主题（Canifol、OpenBoardView、Light）。
 - **草图板** — 用铅笔/导线/点/文本绘制原理图，图章组件，加载 PCB 照片作为背景，缩放/平移/双指缩放，导出为 PNG。
+- **实验电路板（测试版）** — 配备电源、`UT33A+` 万用表、可拖动探针、参数化三极管及初步芯片模拟的面包板仿真。
 - **RSS 订阅** — 来自 YouTube（俄语/英语）和 Bilibili（中文）维修频道的视频。Android 上原生全屏，桌面端使用 iframe。
 - **知识库** — 6000+ 个原理图和 BoardView（10+ GB），适用于笔记本电脑、显卡和游戏机。从 Google Drive 同步（带 MEGA 备用源），智能搜索（按型号、类别和文件名），内置查看 PDF 和 BoardView 文件。可离线下载整个数据库，显示进度、速度和预计剩余时间。
 - **本地化** — 英语、俄语和中文，自动检测系统语言。
@@ -234,8 +258,8 @@ Tauri 2 · Svelte 5 (runes) · Rust · Vite · `svelte-pdf-view` · `pcbrepair` 
 
 | 平台 | 文件 | 安装方法 |
 | --- | --- | --- |
-| **Windows** | `Canifol_1.6.2_x64-setup.exe` | 从 [Releases](https://github.com/invisiblelevel/canifol/releases) 下载并运行安装程序。 |
-| **Android** | `Canifol v1.6.2.apk` | 下载 APK，允许从未知来源安装，然后安装。 |
+| **Windows** | `Canifol_1.7.0_x64-setup.exe` | 从 [Releases](https://github.com/invisiblelevel/canifol/releases) 下载并运行安装程序。 |
+| **Android** | `Canifol v1.7.0.apk` | 下载 APK，允许从未知来源安装，然后安装。 |
 | **Linux** | `.deb`、`.rpm`、`.AppImage` | 从 Releases 下载。AppImage 需 `chmod +x` 后运行。 |
 
 ### 从源码构建
