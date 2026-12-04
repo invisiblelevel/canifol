@@ -481,7 +481,7 @@ dependencies = [
 
 [[package]]
 name = "canifol"
-version = "1.7.0"
+version = "1.7.1"
 dependencies = [
  "base64 0.22.1",
  "des",

@@ -6,8 +6,9 @@ import type { ChipPinPosition } from './chips/types.js';
 export const BOARD_GEOMETRY = {
   cellStepX: 34,
   cellStepY: 28,
-  // Полоса шин питания повторяется каждые 12 строк сетки, чтобы шины +V и GND были везде по огромной плате
-  bandPeriodRows: 12,
+  // Полоса шин питания повторяется каждые 24 строки сетки: между парами
+  // +V/GND остаётся широкая рабочая зона для деталей и проводов.
+  bandPeriodRows: 24,
   snapRadiusPx: 18
 };
 

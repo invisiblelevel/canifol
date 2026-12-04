@@ -77,7 +77,13 @@ export function computeChipLayout(chipId: string, raw: RawChipData): ChipLayout 
 
   const normalizedIndex = new Map<number, number>();
   (Object.keys(bySide) as ChipSide[]).forEach((side) => {
-    const list = bySide[side].sort((a, b) => a.order - b.order);
+    // Для явно заданных физических номеров правый столбец DIP/SOIC идёт
+    // снизу вверх: 8-й вывод сверху, 5-й снизу. Для автоматической раскладки
+    // standardDipLayout уже вернул правильные индексы.
+    const list =
+      explicit && side === 'right'
+        ? bySide[side].sort((a, b) => b.order - a.order)
+        : bySide[side].sort((a, b) => a.order - b.order);
     list.forEach((item, posInSide) => {
       normalizedIndex.set(item.idx, posInSide);
     });

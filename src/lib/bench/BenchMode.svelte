@@ -15,6 +15,11 @@
   import { BENCH_PRESETS } from './presets.js';
   import { readUt33aMeter, simulateCircuit } from './solver.js';
   import { listAllChips, getChipLayout } from './chips/registry.js';
+  import { defaultChipConfig, getChipProfile } from './chips/profiles.js';
+  import { isGroundPinName, isPowerPinName } from './chips/profiles.js';
+  import { getLogicGateType } from './chips/profiles.js';
+  import IcPicker from './IcPicker.svelte';
+  import { drawPartArt } from './partArt.js';
   import {
     Power,
     RotateCcw,
@@ -37,6 +42,7 @@
   const strings = $derived(getStrings());
   const b = $derived(strings?.bench?.bench ?? strings?.bench ?? {});
   const ctxLabels = $derived(b.ctx ?? {});
+  const allChips = $derived(listAllChips());
 
   let { onExit = () => {} } = $props();
 
@@ -94,6 +100,7 @@
 
   // Мобильная вкладка: 'board' | 'parts' | 'instruments'
   let mobileTab = $state('board');
+  let leftTab = $state('parts');
   let isMobileViewport = $state(false);
 
   let selectedPresetId = $state(BENCH_PRESETS[0].id);
@@ -111,9 +118,13 @@
 
   let selectedPartUid = $state(BENCH_PRESETS[0].parts[0]?.uid ?? null);
   let wiringFromKey = $state(null);
+  let chipPickerOpen = $state(false);
 
-  let dmmBox = $state({ x: 540, y: 24, w: 164, h: 176 });
-  let psuBox = $state({ x: 540, y: 224, w: 172, h: 152 });
+  const STORAGE_KEY = 'canifol_bench_state_v1';
+  let storageHydrated = false;
+
+  let dmmBox = $state({ x: -2000, y: -2000, w: 0, h: 0 });
+  let psuBox = $state({ x: -2000, y: -2000, w: 0, h: 0 });
 
   let dmmPowered = $state(true);
   let dmmMode = $state('dc_v');
@@ -190,7 +201,47 @@
       panY = 40;
     }
     window.addEventListener('resize', updateViewport);
+
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const saved = JSON.parse(raw);
+        if (Array.isArray(saved.parts) && Array.isArray(saved.wires)) {
+          parts = saved.parts;
+          wires = saved.wires;
+          if (saved.psuConfig) psuConfig = { ...psuConfig, ...saved.psuConfig };
+          if (saved.themeId === 'amber' || saved.themeId === 'cobalt') themeId = saved.themeId;
+          if (typeof saved.selectedPresetId === 'string') selectedPresetId = saved.selectedPresetId;
+          selectedPartUid = parts[0]?.uid ?? null;
+        }
+      }
+    } catch {
+      // повреждённое сохранение не должно блокировать макетный режим
+    }
+    storageHydrated = true;
+
     return () => window.removeEventListener('resize', updateViewport);
+  });
+
+  let saveTimer = null;
+  $effect(() => {
+    if (!storageHydrated) return;
+    const snapshot = JSON.stringify({
+      parts,
+      wires,
+      psuConfig,
+      themeId,
+      selectedPresetId
+    });
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      try {
+        localStorage.setItem(STORAGE_KEY, snapshot);
+      } catch {
+        // приватный режим / переполнение хранилища — не критично
+      }
+    }, 250);
+    return () => clearTimeout(saveTimer);
   });
 
   const selectedPart = $derived.by(() => parts.find((p) => p.uid === selectedPartUid) ?? null);
@@ -226,6 +277,25 @@
       wires: effectiveWires
     })
   );
+
+  let lastStateUpdateKey = '';
+  $effect(() => {
+    const updates = sim.stateUpdates;
+    if (!updates.length) {
+      lastStateUpdateKey = '';
+      return;
+    }
+    const key = updates.map((u) => `${u.uid}:${u.key}:${String(u.value)}`).join('|');
+    if (!key || key === lastStateUpdateKey) return;
+    lastStateUpdateKey = key;
+    parts = parts.map((part) => {
+      const own = updates.filter((u) => u.uid === part.uid);
+      if (!own.length) return part;
+      const state = { ...(part.state ?? {}) };
+      for (const u of own) state[u.key] = u.value;
+      return { ...part, state };
+    });
+  });
 
   const isCircuitHealthy = $derived(
     Boolean(psuConfig.enabled && !sim.psu.shortCircuit && !sim.psu.overCurrent && sim.psu.hasReturnPath)
@@ -341,6 +411,10 @@
         i: Number(psuConfig.currentLimitA).toFixed(2)
       });
     } else {
+      // Симистор закрывается при снятии питания (упрощённо — по нулю тока).
+      parts = parts.map((part) =>
+        part.kind === 'triac' ? { ...part, state: { ...(part.state ?? {}), on: false } } : part
+      );
       pushLog('info', 'psuDisabled');
     }
   }
@@ -355,6 +429,7 @@
     selectedPartUid = preset.parts[0]?.uid ?? null;
     wiringFromKey = null;
     activeTipPos = null;
+    parkAllProbes();
     lastEventsSignature = '';
     lastOpenPathLogged = false;
     logs = [];
@@ -373,7 +448,18 @@
       const uid = `${prefix}${count}`;
       const col = atCol !== undefined ? atCol : 2 + ((parts.length * 2) % 6);
       const row = atRow !== undefined ? atRow : 2 + ((parts.length * 2) % 8);
-      parts = [...parts, { uid, kind: 'chip', chipId, col, row, params: {} }];
+      parts = [
+        ...parts,
+        {
+          uid,
+          kind: 'chip',
+          chipId,
+          col,
+          row,
+          params: {},
+          chipConfig: defaultChipConfig(chipId, layout)
+        }
+      ];
       selectedPartUid = uid;
       pushLog('info', 'partAdded', { uid });
       return;
@@ -390,7 +476,14 @@
       npn: 'Q',
       pnp: 'Q',
       mosfet_n: 'M',
-      mosfet_p: 'M'
+      mosfet_p: 'M',
+      inductor: 'L',
+      fuse: 'F',
+      potentiometer: 'RP',
+      switch: 'SW',
+      relay: 'K',
+      transformer: 'T',
+      triac: 'VT'
     };
     const prefix = prefixMap[kind];
     let n = 1;
@@ -425,9 +518,17 @@
       npn: 'Q',
       pnp: 'Q',
       mosfet_n: 'M',
-      mosfet_p: 'M'
+      mosfet_p: 'M',
+      inductor: 'L',
+      fuse: 'F',
+      potentiometer: 'RP',
+      switch: 'SW',
+      relay: 'K',
+      transformer: 'T',
+      triac: 'VT',
+      chip: 'U'
     };
-    const prefix = prefixMap[source.kind];
+    const prefix = prefixMap[source.kind] ?? 'U';
     let count = 1;
     while (parts.some((p) => p.uid === `${prefix}${count}`)) count++;
     const nextUid = `${prefix}${count}`;
@@ -436,6 +537,8 @@
       {
         uid: nextUid,
         kind: source.kind,
+        chipId: source.chipId,
+        chipConfig: source.chipConfig ? { ...source.chipConfig } : undefined,
         col: source.col + 2,
         row: source.row + 2,
         params: { ...source.params }
@@ -459,6 +562,19 @@
 
   function removeSelectedPart() {
     if (selectedPartUid) removePartByUid(selectedPartUid);
+  }
+
+  function clearBoard() {
+    if (!parts.length && !wires.length) return;
+    const ok = window.confirm(t('confirmClear', {}));
+    if (!ok) return;
+    parts = [];
+    wires = [];
+    selectedPartUid = null;
+    wiringFromKey = null;
+    parkAllProbes();
+    logs = [];
+    pushLog('info', 'circuitReset', { name: t('clearBoard') });
   }
 
   function removeWireById(wireId) {
@@ -499,6 +615,60 @@ const PARAM_FALLBACK_LABELS = {
     return param.unit ? `${baseLabel} (${param.unit})` : baseLabel;
   }
 
+  const SHORT_PART_NAMES = {
+    ru: {
+      potentiometer: 'Переменный',
+      npn: 'NPN',
+      pnp: 'PNP',
+      mosfet_n: 'N-MOS',
+      mosfet_p: 'P-MOS'
+    },
+    en: {
+      potentiometer: 'Pot',
+      npn: 'NPN',
+      pnp: 'PNP',
+      mosfet_n: 'N-MOS',
+      mosfet_p: 'P-MOS'
+    },
+    zh: {
+      potentiometer: '电位器',
+      npn: 'NPN',
+      pnp: 'PNP',
+      mosfet_n: 'N-MOS',
+      mosfet_p: 'P-MOS'
+    }
+  };
+
+  function shortPartName(kind) {
+    const full = t(BENCH_CATALOG[kind].nameKey);
+    const custom = SHORT_PART_NAMES[getActiveLocale()]?.[kind];
+    if (custom) return custom;
+    return full.replace(/\s*\(.*$/, '').split(' ')[0] || full;
+  }
+
+  function formatPartValue(part) {    if (part.kind === 'resistor') {
+      const r = part.params.ohms ?? 330;
+      return r >= 1000 ? `${(r / 1000).toFixed(r >= 10000 ? 0 : 1)}kΩ` : `${Math.round(r)}Ω`;
+    }
+    if (part.kind === 'capacitor') {
+      const c = part.params.uf ?? 100;
+      return c >= 1000 ? `${(c / 1000).toFixed(1)}mF` : `${c.toFixed(c < 10 ? 1 : 0)}µF`;
+    }
+    if (part.kind === 'led') return `${(part.params.vf ?? 2).toFixed(1)}V LED`;
+    if (part.kind === 'diode') return `${(part.params.vf ?? 0.7).toFixed(1)}V`;
+    if (part.kind === 'zener') return `${(part.params.vz ?? 5.1).toFixed(1)}V`;
+    if (part.kind === 'inductor') {
+      const mh = part.params.mh ?? 10;
+      return mh >= 1000 ? `${(mh / 1000).toFixed(2)}H` : `${mh.toFixed(mh < 10 ? 2 : 1)}mH`;
+    }
+    if (part.kind === 'fuse') return `${(part.params.ratingA ?? 1).toFixed(2)}A`;
+    if (part.kind === 'potentiometer') return `${Math.round(part.params.wiper ?? 50)}%`;
+    if (part.kind === 'relay') return `coil ${(part.params.pullInV ?? 5).toFixed(1)}V`;
+    if (part.kind === 'transformer') return `1:${(part.params.ratio ?? 0.1).toFixed(2)}`;
+    if (part.kind === 'triac') return `Vgt ${(part.params.vgt ?? 1.5).toFixed(1)}V`;
+    return '';
+  }
+
   function updateSelectedParam(paramKey, val) {
     if (!selectedPart) return;
     const num = Number(val);
@@ -508,6 +678,34 @@ const PARAM_FALLBACK_LABELS = {
         ? { ...p, params: { ...p.params, [paramKey]: num } }
         : p
     );
+  }
+
+  function updateChipConfig(patch) {
+    if (!selectedPart || selectedPart.kind !== 'chip') return;
+    parts = parts.map((p) =>
+      p.uid === selectedPart.uid
+        ? { ...p, chipConfig: { ...(p.chipConfig ?? {}), ...patch } }
+        : p
+    );
+  }
+
+  function updatePartState(uid, key, value) {
+    parts = parts.map((p) =>
+      p.uid === uid ? { ...p, state: { ...(p.state ?? {}), [key]: value } } : p
+    );
+  }
+
+  function chipSignalPins(layout) {
+    if (!layout) return [];
+    return layout.pins.filter((p) => !isPowerPinName(p.name) && !isGroundPinName(p.name));
+  }
+
+  function chipProfileKind(chipId) {
+    return getChipProfile(chipId ?? '').kind;
+  }
+
+  function chipHasGateModel(chipId) {
+    return Boolean(getLogicGateType(chipId ?? ''));
   }
 
   function getProbeRef(which) {
@@ -567,10 +765,15 @@ const PARAM_FALLBACK_LABELS = {
       return;
     }
     p.snappedKey = null;
-    const jack = getProbeJackCoords(which);
-    const offsetY = which.endsWith('red') || which.endsWith('plus') ? -32 : 32;
-    p.tipX = jack.x - 110;
-    p.tipY = jack.y + offsetY;
+    const defaults = {
+      dmm_red: { x: 420, y: 95 },
+      dmm_black: { x: 420, y: 145 },
+      psu_plus: { x: 420, y: 255 },
+      psu_minus: { x: 420, y: 305 }
+    };
+    const point = defaults[which] ?? { x: 420, y: 145 };
+    p.tipX = point.x;
+    p.tipY = point.y;
     if (window.innerWidth < 768) {
       mobileTab = 'board';
     }
@@ -622,6 +825,10 @@ const PARAM_FALLBACK_LABELS = {
   }
 
   function onKeyDown(e) {
+    const tag = e.target?.tagName;
+    const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable;
+    if (isTyping) return;
+
     if (e.code === 'Space') {
       spaceHeld = true;
     } else if (e.key === 'Escape') {
@@ -631,6 +838,10 @@ const PARAM_FALLBACK_LABELS = {
       activeTipPos = null;
       clearLongPress();
       closeContextMenu();
+      chipPickerOpen = false;
+    } else if ((e.key === 'Delete' || e.key === 'Backspace') && selectedPartUid) {
+      e.preventDefault();
+      removeSelectedPart();
     }
   }
 
@@ -1212,9 +1423,9 @@ const PARAM_FALLBACK_LABELS = {
       const anchor = gridToCanvas(part.col, part.row);
       const isSelected = part.uid === selectedPartUid;
       const isLit = sim.activePartUids.has(part.uid);
-      const isFault = sim.faultPartUids.has(part.uid);
+      const isFault = sim.faultPartUids.has(part.uid) || (part.kind === 'fuse' && Boolean(part.state?.blown));
 
-      if (part.kind !== 'chip') {
+      if (part.kind !== 'chip' && part.kind !== 'transformer' && part.kind !== 'relay') {
         for (const pin of spec.pins) {
           const pCoords = getPartPinCoords(part, pin.id);
           if (!pCoords) continue;
@@ -1231,7 +1442,17 @@ const PARAM_FALLBACK_LABELS = {
         }
       }
 
-      if (part.kind === 'led') {
+      if (
+        drawPartArt(ctx, part, spec, anchor, {
+          selected: isSelected,
+          lit: isLit,
+          fault: isFault,
+          accent: p.accent,
+          liveColor
+        })
+      ) {
+        // Деталь нарисована собственным реалистичным символом.
+      } else if (part.kind === 'led') {
         const cx = anchor.x + (spec.spanCols * BOARD_GEOMETRY.cellStepX) / 2;
         const cy = anchor.y;
         const r = 14;
@@ -1363,10 +1584,10 @@ const PARAM_FALLBACK_LABELS = {
         ctx.fillText(layout.name.toUpperCase(), px + pw / 2, py + ph / 2 + 4);
         ctx.textAlign = 'start';
 
-        // uid над корпусом (U1, U2, …) — как у резисторов
+        // uid и название над корпусом
         ctx.fillStyle = isFault ? LINE_COLORS.plus : isSelected ? p.accent : '#f0e9e0';
         ctx.font = 'bold 12px monospace';
-        ctx.fillText(part.uid, px + 4, py - 6);
+        ctx.fillText(`${part.uid} · ${layout.name}`, px + 4, py - 6);
       } else {
         const px = anchor.x + 10;
         const py = anchor.y - 8;
@@ -1396,9 +1617,24 @@ const PARAM_FALLBACK_LABELS = {
         ctx.textAlign = 'start';
       }
 
-      ctx.fillStyle = isFault ? LINE_COLORS.plus : isSelected ? p.accent : isLit && isCircuitHealthy ? liveColor : '#f0e9e0';
-      ctx.font = 'bold 12px monospace';
-      ctx.fillText(part.uid, anchor.x + 8, anchor.y - 18);
+      const valueLabel = part.kind === 'chip' ? '' : formatPartValue(part);
+      if (valueLabel) {
+        ctx.fillStyle = isFault ? '#fca5a5' : isSelected ? p.accent : '#bdb2a6';
+        ctx.font = '9px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(
+          valueLabel,
+          anchor.x + (spec.spanCols * BOARD_GEOMETRY.cellStepX) / 2,
+          anchor.y + Math.max(24, spec.spanRows * BOARD_GEOMETRY.cellStepY + 12)
+        );
+        ctx.textAlign = 'start';
+      }
+
+      if (part.kind !== 'chip') {
+        ctx.fillStyle = isFault ? LINE_COLORS.plus : isSelected ? p.accent : isLit && isCircuitHealthy ? liveColor : '#f0e9e0';
+        ctx.font = 'bold 12px monospace';
+        ctx.fillText(part.uid, anchor.x + 8, anchor.y - 18);
+      }
 
       {
         const pinList =
@@ -1485,6 +1721,7 @@ const PARAM_FALLBACK_LABELS = {
       }
     }
 
+    if (false) {
     {
       const dial = getDmmDialCenter();
       const comJack = getProbeJackCoords('dmm_black');
@@ -1602,11 +1839,15 @@ const PARAM_FALLBACK_LABELS = {
       ctx.strokeStyle = psuPlusProbe.deployed ? '#fde047' : '#f4f4f5';
       ctx.stroke();
     }
+    }
 
-    const drawModuleProbe = (which, probe, jack, wireColor, isDraggingTip) => {
+    const drawModuleProbe = (which, probe, _jack, wireColor, isDraggingTip) => {
       if (!probe.deployed) return;
       const tip = getCurrentProbeTip(which, probe);
       if (!tip) return;
+      // Инструменты находятся в правой панели; на плате показываем только
+      // сам щуп, который можно перетащить на нужную точку.
+      const jack = tip;
 
       const ctrlX = (jack.x + tip.x) / 2;
       const ctrlY = Math.max(jack.y, tip.y) + 32;
@@ -1714,7 +1955,7 @@ const PARAM_FALLBACK_LABELS = {
       </button>
     </div>
 
-    <label class="picker">
+    <label class="picker preset-picker">
       <span>{b.preset}:</span>
       <select value={selectedPresetId} onchange={(e) => loadPreset(e.currentTarget.value)}>
         {#each BENCH_PRESETS as preset (preset.id)}
@@ -1723,23 +1964,13 @@ const PARAM_FALLBACK_LABELS = {
       </select>
     </label>
 
-    <label class="picker">
+    <label class="picker theme-picker">
       <span>{b.theme}:</span>
       <select bind:value={themeId}>
         <option value="amber">{b.themeAmber}</option>
         <option value="cobalt">{b.themeCobalt}</option>
       </select>
     </label>
-
-    <button
-      type="button"
-      class="btn power-btn"
-      class:on={psuConfig.enabled}
-      onclick={togglePsuPower}
-    >
-      <Power size={15} />
-      <span>{psuConfig.enabled ? b.powerOff : b.powerOn}</span>
-    </button>
 
     <button type="button" class="btn" onclick={() => loadPreset(selectedPresetId)}>
       <RotateCcw size={15} />
@@ -1769,45 +2000,89 @@ const PARAM_FALLBACK_LABELS = {
 
   <div class="bench-main">
     <aside class="left-col" class:mobile-hidden={mobileTab !== 'parts'}>
+      <div class="left-tabs">
+        <button
+          type="button"
+          class:active={leftTab === 'parts'}
+          onclick={() => (leftTab = 'parts')}
+        >
+          {b.partsTab ?? 'Детали'}
+        </button>
+        <button
+          type="button"
+          class:active={leftTab === 'inspector'}
+          onclick={() => (leftTab = 'inspector')}
+        >
+          {b.inspectorTab ?? 'Инспектор'}
+          {#if selectedPart}<span class="tab-dot"></span>{/if}
+        </button>
+      </div>
+
+      {#if leftTab === 'parts'}
+      <details class="bench-help">
+        <summary>{b.quickHelp ?? 'Быстрый старт'}</summary>
+        <ol>
+          <li>{b.helpAdd ?? 'Добавь деталь или микросхему из списка.'}</li>
+          <li>{b.helpWire ?? 'Включи «Провод» и соедини выводы/гнёзда.'}</li>
+          <li>{b.helpPower ?? 'Подключи VCC и GND, затем включи питание.'}</li>
+          <li>{b.helpProbe ?? 'Тащи щупы мультиметра на нужные точки.'}</li>
+          <li>{b.helpChip ?? 'У выбранной микросхемы настрой режим/ШИМ слева.'}</li>
+        </ol>
+      </details>
+
       <div class="section-title">{b.addPart}</div>
       <div class="parts-grid">
         {#each PART_KINDS as kind (kind)}
           <button
             type="button"
             class="add-chip"
-            onclick={() => {
+            title={t(BENCH_CATALOG[kind].nameKey)}
+            aria-label={t(BENCH_CATALOG[kind].nameKey)}            onclick={() => {
               addComponent(kind);
               if (window.innerWidth < 768) mobileTab = 'board';
             }}
           >
-            <Plus size={14} />
-            <span>{t(BENCH_CATALOG[kind].nameKey)}</span>
+            <Plus size={12} />
+            <span>{shortPartName(kind)}</span>
           </button>
         {/each}
       </div>
 
-      <div class="section-title">
-        {b.chips ?? (getActiveLocale() === 'en' ? 'Chips' : getActiveLocale() === 'zh' ? '芯片' : 'Микросхемы')}
+      <div class="section-title section-row">
+        <span>{b.chips ?? 'Микросхемы'}</span>
+        <span class="muted-count">{allChips.length}</span>
       </div>
-      <select
-        class="chip-picker"
-        onchange={(e) => {
-          const id = e.currentTarget.value;
-          if (id) {
-            addComponent('chip', undefined, undefined, id);
-            e.currentTarget.value = '';
-            if (window.innerWidth < 768) mobileTab = 'board';
-          }
-        }}
-      >
-        <option value="">
-          {b.addChipPlaceholder ?? (getActiveLocale() === 'en' ? '— add chip —' : getActiveLocale() === 'zh' ? '— 添加芯片 —' : '— добавить чип —')}
-        </option>
-        {#each listAllChips() as chip (chip.chipId)}
-          <option value={chip.chipId}>{chip.name}</option>
+      <button type="button" class="btn full-btn add-ic-btn" onclick={() => (chipPickerOpen = true)}>
+        <Cpu size={14} />
+        <span>{b.addChip ?? 'Добавить микросхему'}</span>
+      </button>
+      <div class="popular-mini">
+        {#each ['ne555', 'tl494', 'lm7805', 'atmega328p'] as id (id)}
+          {@const chip = allChips.find((c) => c.chipId === id)}
+          {#if chip}
+            <button
+              type="button"
+              class="mini-chip"
+              onclick={() => {
+                addComponent('chip', undefined, undefined, id);
+                if (window.innerWidth < 768) mobileTab = 'board';
+              }}
+            >
+              {chip.name}
+            </button>
+          {/if}
         {/each}
-      </select>
+      </div>
 
+      <button type="button" class="btn full-btn" onclick={() => (wires = [])}>
+        <Cable size={14} />
+        <span>{b.clearWires}</span>
+      </button>
+      <button type="button" class="btn full-btn clear-board-btn" onclick={clearBoard}>
+        <Trash2 size={14} />
+        <span>{b.clearBoard ?? 'Очистить плату'}</span>
+      </button>
+      {:else}
       <div class="section-title">{b.selectedPart}</div>
       {#if selectedPart && selectedPart.kind === 'chip'}
         {@const chipLayout = selectedPart.chipId ? getChipLayout(selectedPart.chipId) : null}
@@ -1822,6 +2097,177 @@ const PARAM_FALLBACK_LABELS = {
 
           {#if chipLayout}
             <div class="chip-desc">{chipLayout.desc}</div>
+            {@const chipKind = chipProfileKind(selectedPart.chipId)}
+            {@const chipCfg = selectedPart.chipConfig ?? {}}
+            {@const signalPins = chipSignalPins(chipLayout)}
+            <div class="chip-config">
+              {#if chipKind === 'regulator'}
+                <label class="param-row">
+                  <span>{b.regulatorVout ?? 'Output voltage'}</span>
+                  <input
+                    type="number"
+                    min="-24"
+                    max="48"
+                    step="0.1"
+                    value={chipCfg.vout ?? 5}
+                    oninput={(e) => updateChipConfig({ vout: Number(e.currentTarget.value) })}
+                  />
+                </label>
+              {:else if chipKind === 'timer555'}
+                <label class="param-row">
+                  <span>{b.chipMode ?? 'Mode'}</span>
+                  <select
+                    value={chipCfg.mode ?? 'astable'}
+                    onchange={(e) => updateChipConfig({ mode: e.currentTarget.value })}
+                  >
+                    <option value="astable">{b.modeAstable ?? 'Astable PWM'}</option>
+                    <option value="monostable">{b.modeMonostable ?? 'Monostable'}</option>
+                    <option value="bistable">{b.modeBistable ?? 'Bistable'}</option>
+                    <option value="off">{b.modeOff ?? 'Off'}</option>
+                  </select>
+                </label>
+                <label class="param-row">
+                  <span>{b.duty ?? 'Duty'}</span>
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="1"
+                    value={chipCfg.duty ?? 50}
+                    oninput={(e) => updateChipConfig({ duty: Number(e.currentTarget.value) })}
+                  />
+                  <span class="param-val">{Math.round(chipCfg.duty ?? 50)}%</span>
+                </label>
+                <label class="param-row">
+                  <span>{b.frequency ?? 'Frequency'}</span>
+                  <input
+                    type="number"
+                    min="0.1"
+                    max="1000000"
+                    step="1"
+                    value={chipCfg.freq ?? 1000}
+                    oninput={(e) => updateChipConfig({ freq: Number(e.currentTarget.value) })}
+                  />
+                  <span class="param-unit">Hz</span>
+                </label>
+              {:else if chipKind === 'pwm'}
+                <label class="param-row">
+                  <span>{b.chipMode ?? 'Mode'}</span>
+                  <select
+                    value={chipCfg.mode ?? 'pwm'}
+                    onchange={(e) => updateChipConfig({ mode: e.currentTarget.value })}
+                  >
+                    <option value="pwm">{b.modePwm ?? 'PWM'}</option>
+                    <option value="off">{b.modeOff ?? 'Off'}</option>
+                  </select>
+                </label>
+                <label class="param-row">
+                  <span>{b.duty ?? 'Duty'}</span>
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="1"
+                    value={chipCfg.duty ?? 50}
+                    oninput={(e) => updateChipConfig({ duty: Number(e.currentTarget.value) })}
+                  />
+                  <span class="param-val">{Math.round(chipCfg.duty ?? 50)}%</span>
+                </label>
+                <label class="param-row">
+                  <span>{b.frequency ?? 'Frequency'}</span>
+                  <input
+                    type="number"
+                    min="1"
+                    max="1000000"
+                    step="1"
+                    value={chipCfg.freq ?? 50000}
+                    oninput={(e) => updateChipConfig({ freq: Number(e.currentTarget.value) })}
+                  />
+                  <span class="param-unit">Hz</span>
+                </label>
+              {:else if chipKind === 'mcu'}
+                <label class="param-row">
+                  <span>{b.mcuPin ?? 'MCU pin'}</span>
+                  <select
+                    value={chipCfg.pinId ?? signalPins[0]?.id ?? ''}
+                    onchange={(e) => updateChipConfig({ pinId: e.currentTarget.value })}
+                  >
+                    {#each signalPins as pin (pin.id)}
+                      <option value={pin.id}>{pin.id} — {pin.name}</option>
+                    {/each}
+                  </select>
+                </label>
+                <label class="param-row">
+                  <span>{b.pinMode ?? 'Pin mode'}</span>
+                  <select
+                    value={chipCfg.pinMode ?? 'input'}
+                    onchange={(e) => updateChipConfig({ pinMode: e.currentTarget.value })}
+                  >
+                    <option value="input">{b.pinInput ?? 'Input (Hi-Z)'}</option>
+                    <option value="high">{b.pinHigh ?? 'High (VCC)'}</option>
+                    <option value="low">{b.pinLow ?? 'Low (GND)'}</option>
+                    <option value="pwm">{b.pinPwm ?? 'PWM'}</option>
+                  </select>
+                </label>
+                {#if (chipCfg.pinMode ?? 'input') === 'pwm'}
+                  <label class="param-row">
+                    <span>{b.duty ?? 'Duty'}</span>
+                    <input
+                      type="range"
+                      min="0"
+                      max="100"
+                      step="1"
+                      value={chipCfg.duty ?? 50}
+                      oninput={(e) => updateChipConfig({ duty: Number(e.currentTarget.value) })}
+                    />
+                    <span class="param-val">{Math.round(chipCfg.duty ?? 50)}%</span>
+                  </label>
+                {/if}
+              {:else if chipKind === 'logic' && chipHasGateModel(selectedPart.chipId)}
+                <p class="chip-note">{b.logicHint ?? 'Logic chip — outputs follow its inputs.'}</p>
+              {:else if chipKind === 'opamp' || chipKind === 'optocoupler' || chipKind === 'driver'}
+                <p class="chip-note">{b.autoChipHint ?? 'Behaviour is calculated automatically from the pin voltages.'}</p>
+              {:else}
+                <label class="param-row">
+                  <span>{b.mcuPin ?? 'Pin'}</span>
+                  <select
+                    value={chipCfg.pinId ?? signalPins[0]?.id ?? ''}
+                    onchange={(e) => updateChipConfig({ pinId: e.currentTarget.value })}
+                  >
+                    {#each signalPins as pin (pin.id)}
+                      <option value={pin.id}>{pin.id} — {pin.name}</option>
+                    {/each}
+                  </select>
+                </label>
+                <label class="param-row">
+                  <span>{b.pinMode ?? 'Pin mode'}</span>
+                  <select
+                    value={chipCfg.pinMode ?? 'input'}
+                    onchange={(e) => updateChipConfig({ pinMode: e.currentTarget.value })}
+                  >
+                    <option value="input">{b.pinInput ?? 'Input (Hi-Z)'}</option>
+                    <option value="high">{b.pinHigh ?? 'High (VCC)'}</option>
+                    <option value="low">{b.pinLow ?? 'Low (GND)'}</option>
+                    <option value="pwm">{b.pinPwm ?? 'PWM'}</option>
+                  </select>
+                </label>
+                {#if (chipCfg.pinMode ?? 'input') === 'pwm'}
+                  <label class="param-row">
+                    <span>{b.duty ?? 'Duty'}</span>
+                    <input
+                      type="range"
+                      min="0"
+                      max="100"
+                      step="1"
+                      value={chipCfg.duty ?? 50}
+                      oninput={(e) => updateChipConfig({ duty: Number(e.currentTarget.value) })}
+                    />
+                    <span class="param-val">{Math.round(chipCfg.duty ?? 50)}%</span>
+                  </label>
+                {/if}
+                <p class="chip-note">{b.genericChipHint ?? 'Visual / pinout only: this chip has no behavioural model yet.'}</p>
+              {/if}
+            </div>
             <div class="chip-pins">
               {#each chipLayout.pins as pin (pin.id)}
                 <div class="chip-pin-row">
@@ -1859,15 +2305,54 @@ const PARAM_FALLBACK_LABELS = {
               />
             </label>
           {/each}
+
+          {#if selectedPart.kind === 'fuse'}
+            <div class="state-row" class:bad={selectedPart.state?.blown}>
+              <span>{selectedPart.state?.blown ? (b.fuseBlown ?? 'Fuse blown') : (b.fuseOk ?? 'Fuse OK')}</span>
+              {#if selectedPart.state?.blown}
+                <button
+                  type="button"
+                  class="mini"
+                  onclick={() => updatePartState(selectedPart.uid, 'blown', false)}
+                >
+                  {b.resetFuse ?? 'Reset fuse'}
+                </button>
+              {/if}
+            </div>
+          {:else if selectedPart.kind === 'switch'}
+            <button
+              type="button"
+              class="btn full-btn"
+              class:power-on={selectedPart.state?.closed}
+              onclick={() => updatePartState(selectedPart.uid, 'closed', !selectedPart.state?.closed)}
+            >
+              {selectedPart.state?.closed ? (b.switchClosed ?? 'Closed') : (b.switchOpen ?? 'Open')}
+            </button>
+          {:else if selectedPart.kind === 'triac'}
+            <div class="state-row" class:on={selectedPart.state?.on}>
+              <span>{selectedPart.state?.on ? (b.triacOn ?? 'Triac ON') : (b.triacOff ?? 'Triac OFF')}</span>
+              {#if selectedPart.state?.on}
+                <button
+                  type="button"
+                  class="mini"
+                  onclick={() => updatePartState(selectedPart.uid, 'on', false)}
+                >
+                  {b.resetTriac ?? 'Reset'}
+                </button>
+              {/if}
+            </div>
+          {:else if selectedPart.kind === 'relay'}
+            <div class="state-row">
+              <span>{b.relayNote ?? 'Contacts switch automatically from coil voltage'}</span>
+            </div>
+          {:else if selectedPart.kind === 'transformer'}
+            <p class="chip-note">{b.transformerNote ?? 'DC/AC simplified model: Vs = Vp × turns ratio.'}</p>
+          {/if}
         </div>
       {:else}
         <p class="muted-hint">{b.noSelection}</p>
       {/if}
-
-      <button type="button" class="btn full-btn" onclick={() => (wires = [])}>
-        <Cable size={14} />
-        <span>{b.clearWires}</span>
-      </button>
+      {/if}
     </aside>
 
     <div class="stage-col" class:mobile-hidden={mobileTab !== 'board'}>
@@ -2076,6 +2561,16 @@ const PARAM_FALLBACK_LABELS = {
           </span>
         </div>
 
+        <button
+          type="button"
+          class="btn power-btn psu-power-btn"
+          class:on={psuConfig.enabled}
+          onclick={togglePsuPower}
+        >
+          <Power size={15} />
+          <span>{psuConfig.enabled ? b.powerOff : b.powerOn}</span>
+        </button>
+
         {#if psuConfig.enabled}
           <div
             class="rail-status"
@@ -2238,6 +2733,15 @@ const PARAM_FALLBACK_LABELS = {
   </div>
 </div>
 
+<IcPicker
+  open={chipPickerOpen}
+  onClose={() => (chipPickerOpen = false)}
+  onSelect={(chipId) => {
+    addComponent('chip', undefined, undefined, chipId);
+    if (window.innerWidth < 768) mobileTab = 'board';
+  }}
+/>
+
 <style>
   .bench-shell {
     display: flex;
@@ -2320,9 +2824,47 @@ const PARAM_FALLBACK_LABELS = {
     border-color: #8bc47a;
   }
 
+  .psu-power-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .btn.power-on {
+    background: #15803d;
+    border-color: #8bc47a;
+    color: #ecfdf5;
+  }
+
+  .state-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 5px 7px;
+    border-radius: 6px;
+    border: 1px solid var(--border-col);
+    background: var(--bg-shell);
+    font-size: 10px;
+    color: var(--text-secondary, #bdb2a6);
+  }
+
+  .state-row.bad {
+    border-color: #ef4444;
+    color: #fca5a5;
+  }
+
+  .state-row.on {
+    border-color: #22c55e;
+    color: #86efac;
+  }
+
   .btn.full-btn {
     width: 100%;
     justify-content: center;
+  }
+
+  .clear-board-btn {
+    color: #fca5a5;
   }
 
   .mobile-switchbar {
@@ -2332,7 +2874,7 @@ const PARAM_FALLBACK_LABELS = {
   .bench-main {
     flex: 1;
     display: grid;
-    grid-template-columns: 215px 1fr 315px;
+    grid-template-columns: 230px 1fr 315px;
     min-height: 0;
   }
 
@@ -2361,24 +2903,98 @@ const PARAM_FALLBACK_LABELS = {
     color: var(--text-muted, #857b70);
   }
 
+  .bench-help {
+    border: 1px solid var(--border-col);
+    border-radius: 7px;
+    background: var(--bg-card);
+    padding: 6px 8px;
+    color: var(--text-secondary, #bdb2a6);
+    font-size: 10px;
+  }
+
+  .bench-help summary {
+    color: var(--accent-col);
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .bench-help ol {
+    margin: 6px 0 0 16px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    line-height: 1.35;
+  }
+
   .parts-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 6px;
+    gap: 4px;
+  }
+
+  .left-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    margin-bottom: 2px;
+  }
+
+  .left-tabs button {
+    position: relative;
+    min-height: 28px;
+    padding: 3px 6px;
+    border-radius: 6px;
+    border: 1px solid var(--border-col);
+    background: var(--bg-card);
+    color: var(--text-secondary, #bdb2a6);
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .left-tabs button.active {
+    border-color: var(--accent-col);
+    background: var(--accent-soft);
+    color: var(--accent-col);
+  }
+
+  .tab-dot {
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    margin-left: 4px;
+    border-radius: 50%;
+    background: #22c55e;
+    vertical-align: middle;
   }
 
   .add-chip {
     display: flex;
     align-items: center;
-    gap: 4px;
-    padding: 6px 8px;
+    gap: 3px;
+    padding: 2px 4px;
     border-radius: 6px;
     border: 1px solid var(--border-col);
     background: var(--bg-card);
     color: var(--text-primary, #f0e9e0);
-    font-size: 11px;
+    font-size: 9px;
     cursor: pointer;
-    min-height: 36px;
+    min-height: 28px;
+    overflow: hidden;
+  }
+
+  .add-chip span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .add-chip svg {
+    flex: 0 0 auto;
+    opacity: 0.7;
   }
 
   .chip-picker {
@@ -2389,6 +3005,86 @@ const PARAM_FALLBACK_LABELS = {
     border-radius: 6px;
     padding: 6px 8px;
     font-size: 11px;
+  }
+
+  .section-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .muted-count {
+    color: var(--text-muted, #857b70);
+    font-size: 10px;
+  }
+
+  .add-ic-btn {
+    border-color: var(--accent-col);
+    color: var(--accent-col);
+  }
+
+  .popular-mini {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .mini-chip {
+    padding: 3px 6px;
+    border-radius: 5px;
+    border: 1px solid var(--border-col);
+    background: var(--bg-card);
+    color: var(--text-secondary, #bdb2a6);
+    font-size: 10px;
+    cursor: pointer;
+  }
+
+  .mini-chip:hover {
+    border-color: var(--accent-col);
+    color: var(--accent-col);
+  }
+
+  .chip-config {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 7px;
+    border-radius: 7px;
+    background: var(--bg-shell);
+    border: 1px solid var(--border-col);
+  }
+
+  .chip-config select {
+    min-width: 0;
+    max-width: 150px;
+    padding: 3px 5px;
+    border-radius: 5px;
+    border: 1px solid var(--border-col);
+    background: var(--bg-card);
+    color: var(--text-primary, #f0e9e0);
+    font-size: 11px;
+  }
+
+  .chip-config input[type='range'] {
+    flex: 1;
+    min-width: 60px;
+    accent-color: var(--accent-col);
+  }
+
+  .param-val,
+  .param-unit {
+    flex: 0 0 auto;
+    color: var(--accent-col);
+    font-family: monospace;
+    font-size: 10px;
+  }
+
+  .chip-note {
+    margin: 0;
+    color: var(--text-muted, #857b70);
+    font-size: 10px;
+    line-height: 1.35;
   }
 
   .inspector-box {
@@ -2413,6 +3109,9 @@ const PARAM_FALLBACK_LABELS = {
     gap: 2px;
     font-family: monospace;
     font-size: 10px;
+    max-height: 240px;
+    overflow-y: auto;
+    padding-right: 2px;
   }
 
   .chip-pin-row {
@@ -2841,7 +3540,24 @@ const PARAM_FALLBACK_LABELS = {
     }
 
     .bench-heading {
-      font-size: 13px;
+      display: none;
+    }
+
+    .zoom-group,
+    .theme-picker {
+      display: none;
+    }
+
+    .preset-picker select {
+      max-width: 150px;
+    }
+
+    .tool-group .btn span {
+      display: none;
+    }
+
+    .power-btn span {
+      display: inline;
     }
 
     .picker span {

@@ -498,6 +498,23 @@ const PHRASE_MAP_ZH: Array<[RegExp, string]> = [
   [/^I2C тактирование$/i, 'I2C 时钟']
 ];
 
+export function translateChipName(chipId: string, rawName: string, locale: SupportedLocale): string {
+  if (locale === 'ru') return rawName;
+  const names: Record<string, string> = {
+    k176la7: 'K176LA7', k134id1: 'K134ID1', k155la3: 'K155LA3', k155tm2: 'K155TM2',
+    k155id3: 'K155ID3', k155ir1: 'K155IR1', k155ag3: 'K155AG3', k155kp1: 'K155KP1',
+    k155ie7: 'K155IE7', k561la7: 'K561LA7', k561tm2: 'K561TM2', k561ie10: 'K561IE10',
+    kr142en5a: 'KR142EN5A', kr142en8b: 'KR142EN8B', k140ud6: 'K140UD6', k140ud7: 'K140UD7',
+    kr1006vi1: 'KR1006VI1', kr1533ir22: 'KR1533IR22', kr580vm80a: 'KR580VM80A',
+    kr580vv55a: 'KR580VV55A', kr580vi53: 'KR580VI53', kr1533la3: 'KR1533LA3',
+    kr1533tm2: 'KR1533TM2', k561ie11: 'K561IE11', k561kt3: 'K561KT3',
+    kr140ud1208: 'KR140UD1208', k155le1: 'K155LE1', k155la1: 'K155LA1',
+    k155ln1: 'K155LN1', k555id7: 'K555ID7', k555ir1: 'K555IR1', k555lp5: 'K555LP5',
+    k555li1: 'K555LI1', k155ie6: 'K155IE6', kr544ud1: 'KR544UD1', k157ud2: 'K157UD2'
+  };
+  return names[chipId] ?? rawName;
+}
+
 export function translateChipDesc(chipId: string, rawDesc: string, locale: SupportedLocale): string {
   if (locale === 'ru') return rawDesc;
 

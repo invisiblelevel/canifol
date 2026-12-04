@@ -11,7 +11,7 @@
 <p><em>跨平台电子维修工具包 — 计算器、数据表、引脚图、SMD 数据库、BoardView、草图板、RSS、实验电路板（测试版）和 10+ GB 知识库。</em></p>
 
 <p>
-  <a href="https://github.com/invisiblelevel/canifol/releases"><img src="https://img.shields.io/badge/version-1.7.0-blue.svg" alt="Version 1.7.0" /></a>
+  <a href="https://github.com/invisiblelevel/canifol/releases"><img src="https://img.shields.io/badge/version-1.7.1-blue.svg" alt="Version 1.7.1" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Android%20%7C%20Linux-0078D6.svg" alt="Windows, Android, Linux" />
   <a href="https://tauri.app/"><img src="https://img.shields.io/badge/tauri-2-24C8DB.svg" alt="Tauri 2" /></a>
@@ -48,11 +48,18 @@ Canifol is a free toolkit for electronics repair technicians. It combines compon
 
 **Available on Windows, Android and Linux.** The desktop build ships as a standard Windows installer (`.exe`), the mobile build as a standalone Android APK (`.apk`), and the Linux build as `.deb`, `.rpm` and `.AppImage` (auto-built via GitHub Actions). All files are attached to every release.
 
-### What's new in 1.7.0
+### What's new in 1.7.1
+
+- **More real bench parts** — inductor, fuse, transformer, potentiometer, SPST switch, relay and triac — all with live simulation, not placeholders. The fuse blows and can be reset; the triac latches from its gate and resets on power-off; relay contacts follow the coil; the potentiometer is a real three-terminal divider; the transformer preserves isolation and applies a turns ratio.
+- **Power button moved to the PSU** — the main power switch now sits on the laboratory PSU panel, where it belongs, and the top toolbar is less cluttered.
+- **Four new presets** — fuse protection, relay + LED, transformer + LED and triac load switch, plus the existing 555/7805/TL494/74HC00/MCU examples.
+- **Smaller fixes and polish** — safe state handling for fuses/triacs, clearer part values, RU/EN/ZH labels for all new parts, a compact Parts / Inspector palette without a scrollbar, and realistic canvas artwork for every component.
+
+#### Bench Mode from 1.7.0
 
 - **Bench Mode (Beta)** — interactive breadboard canvas with `+V` and `GND` rails, snap grid, zoom/pan, touch and pinch support, context menu, and two themes (*Amber* and *Cobalt*).
 - **Virtual Bench PSU & UT33A+ Multimeter** — adjustable PSU (`0–30 V`, current limit, `CV`/`CC` modes, circuit status and `+V`/`GND` probes) paired with a `UT33A+` multimeter (`DC V`, `AC V`, `Ω`, continuity with sound icon, diode, capacitance) and draggable snapping probes.
-- **Circuit Solver & IC Engine** — Union-Find net analysis, node voltage/current propagation, short-circuit and overload detection, parameterized BJT/MOSFET behavior (`hfe`, `vceSat`, `rdsOn`), and an initial IC behavioral engine (`chips/engine.ts`) covering regulators, `555` timers, op-amps/comparators, logic gates, drivers, optocouplers, and pin-based fallbacks.
+- **Circuit Solver & IC Engine** — Union-Find net analysis, node voltage/current propagation with net-wide voltage fixes, short-circuit and overload detection, parameterized BJT/MOSFET behavior (`hfe`, `vceSat`, `rdsOn`), and a behavioral IC engine (`chips/engine.ts`): regulators, `555` timers, PWM controllers, op-amps/comparators, logic gates, drivers, optocouplers, MCU GPIO/PWM and configurable generic chips. A chip picker built from the Pinouts database adds 150+ imported and Soviet chips/modules with search, category filters and a pin inspector.
 - **Multilingual UI & Inspector Fixes** — localized in Russian, English and Chinese (`NEW` + `BETA` badge in navigation) with clean parameter labels and layout fixes in the part inspector.
 
 #### Also included from 1.6.2
@@ -84,7 +91,7 @@ Canifol is a free toolkit for electronics repair technicians. It combines compon
 - **Favorites** — save SMD codes, pinouts, and datasheets. Offline PDF support.
 - **BoardView** — open `.fz`, `.cae`, `.cad`, `.bdv`, `.asc`, `.pcb`, `.tvw` and `.brd`, highlight nets, search components, toggle TOP / BOTTOM / Both layers, three color themes (Canifol, OpenBoardView, Light).
 - **Sketch pad** — draw schematics with pencil/wire/point/text, stamp components, load a PCB photo as background, pan/zoom/pinch, export to PNG.
-- **Bench Mode (Beta)** — breadboard simulation with PSU, `UT33A+` multimeter, draggable probes, parameterized transistors, and behavioral IC simulation.
+- **Bench Mode (Beta)** — breadboard simulation with PSU, `UT33A+` multimeter, draggable probes, parameterized transistors, behavioral IC simulation, and working inductors, fuses, transformers, potentiometers, switches, relays and triacs.
 - **RSS feed** — YouTube videos (RU/EN) and Bilibili videos (ZH) from repair channels. Native fullscreen on Android, iframe on desktop.
 - **Knowledge Base** — 6,000+ schematics and BoardViews (10+ GB) for laptops, GPUs and consoles. Synced from Google Drive with MEGA fallback, smart search (by model, category and file name), built-in PDF and BoardView viewers. Download the whole base for offline use with progress, speed and ETA.
 - **Localization** — English, Russian and Chinese, with automatic system language detection.
@@ -98,8 +105,8 @@ Tauri 2 · Svelte 5 (runes) · Rust · Vite · `svelte-pdf-view` · `pcbrepair` 
 
 | Platform | File | How |
 | --- | --- | --- |
-| **Windows** | `Canifol_1.7.0_x64-setup.exe` | Download from [Releases](https://github.com/invisiblelevel/canifol/releases) and run the installer. |
-| **Android** | `Canifol v1.7.0.apk` | Download the APK, allow installation from unknown sources, install. |
+| **Windows** | `Canifol_1.7.1_x64-setup.exe` | Download from [Releases](https://github.com/invisiblelevel/canifol/releases) and run the installer. |
+| **Android** | `Canifol v1.7.1.apk` | Download the APK, allow installation from unknown sources, install. |
 | **Linux** | `.deb`, `.rpm`, `.AppImage` | Download from Releases. For AppImage: `chmod +x` and run. |
 
 ### Build from source
@@ -128,11 +135,18 @@ Canifol — бесплатный инструмент для ремонтник�
 
 **Доступно на Windows, Android и Linux.** Десктопная версия поставляется как обычный установщик (`.exe`), мобильная — как отдельный APK (`.apk`), Linux — как `.deb`, `.rpm` и `.AppImage` (автосборка через GitHub Actions). Все файлы прикрепляются к каждому релизу.
 
-### Что нового в 1.7.0
+### Что нового в 1.7.1
+
+- **Больше реальных деталей** — катушка индуктивности, предохранитель, трансформатор, переменный резистор, выключатель, реле и симистор — всё с живой симуляцией, а не заглушки. Предохранитель перегорает и сбрасывается; симистор открывается по управляющему электроду и сбрасывается при снятии питания; контакты реле следуют за катушкой; переменный резистор работает как настоящий трёхвыводной делитель; трансформатор сохраняет развязку и применяет коэффициент.
+- **Кнопка питания переехала на БП** — главный выключатель теперь на панели лабораторного БП, где ему и место; верхняя панель стала чище.
+- **Четыре новых пресета** — предохранитель, реле + светодиод, трансформатор + светодиод и симисторная коммутация нагрузки, плюс прежние примеры 555/7805/TL494/74HC00/МК.
+- **Мелкие исправления и полировка** — корректное состояние предохранителей/симисторов, подписи номиналов, RU/EN/ZH для всех новых деталей, компактная палитра «Детали / Инспектор» без скроллбара и реалистичная отрисовка всех компонентов на плате.
+
+#### Макетный режим из 1.7.0
 
 - **Макетный режим (Бета)** — интерактивная макетная плата с шинами `+V` и `GND`, привязкой к сетке, зумом/панорамированием, поддержкой тача и пинч-зума, контекстным меню и двумя темами (*Канифоль* и *Лаборатория*).
 - **Виртуальные БП и мультиметр `UT33A+`** — лабораторный БП (`0–30 В`, ограничение тока, режимы `CV`/`CC`, статус цепи и щупы `+V`/`GND`) плюс мультиметр `UT33A+` (`DC V`, `AC V`, `Ω`, прозвонка со звуковым индикатором, диод, ёмкость) и перетаскиваемые щупы с примагничиванием к точкам.
-- **Симулятор цепей и движок микросхем** — поиск цепей через Union-Find, расчёт напряжений и токов, детекция КЗ и перегрузок, параметрические модели транзисторов (`hfe`, `vceSat`, `rdsOn`) и базовая поведенческая логика микросхем (`chips/engine.ts`: стабилизаторы, `555`, ОУ/компараторы, логика, драйверы, оптопары и фолбэк по выводам).
+- **Симулятор цепей и движок микросхем** — поиск цепей через Union-Find, расчёт напряжений и токов с распространением напряжения на всю цепь, детекция КЗ и перегрузок, параметрические модели транзисторов (`hfe`, `vceSat`, `rdsOn`) и поведенческая логика микросхем (`chips/engine.ts`: стабилизаторы, `555`, ШИМ-контроллеры, ОУ/компараторы, логика, драйверы, оптопары, GPIO/ШИМ МК и настраиваемые универсальные чипы). Выбор микросхем из базы Распиновок: 150+ импортных и советских микросхем/модулей с поиском, фильтрами по категориям и инспектором выводов.
 - **Локализация и инспектор параметров** — перевод на русский, английский и китайский языки (бейджи `NEW` + `BETA` в навигации), читаемые подписи параметров и исправленная вёрстка поля ввода в панели выбранного элемента.
 
 #### Также включены исправления 1.6.2
@@ -164,7 +178,7 @@ Canifol — бесплатный инструмент для ремонтник�
 - **Избранное** — сохранение SMD-кодов, распиновок и даташитов. Офлайн-доступ к PDF.
 - **BoardView** — открытие `.fz`, `.cae`, `.cad`, `.bdv`, `.asc`, `.pcb`, `.tvw` и `.brd`, подсветка цепей, поиск компонентов, слои TOP / BOTTOM / Оба, три цветовые темы (Canifol, OpenBoardView, Light).
 - **Набросок** — рисование схем карандашом/проводом/точкой/текстом, штампы компонентов, загрузка фото платы как фона, зум/панорамирование/пинч, экспорт в PNG.
-- **Макетный режим (Бета)** — макетная плата с БП, мультиметром `UT33A+`, перетаскиваемыми щупами, параметрическими транзисторами и базовой логикой микросхем.
+- **Макетный режим (Бета)** — макетная плата с БП, мультиметром `UT33A+`, перетаскиваемыми щупами, параметрическими транзисторами, логикой микросхем и рабочими индуктивностями, предохранителями, трансформатором, переменным резистором, выключателем, реле и симистором.
 - **RSS-лента** — видео с YouTube (RU/EN) и Bilibili (ZH) каналов по ремонту. Нативный фуллскрин на Android, iframe на десктопе.
 - **База знаний** — 6 000+ схем и BoardView (10+ ГБ) для ноутбуков, видеокарт и консолей. Синхронизируется с Google Drive (фоллбэк на MEGA), умный поиск (по модели, категории и имени файла), встроенный просмотр PDF и BoardView. Скачивание всей базы офлайн с прогрессом, скоростью и ETA.
 - **Локализация** — русский, английский, китайский. Автоопределение языка системы.
@@ -178,8 +192,8 @@ Tauri 2 · Svelte 5 (руны) · Rust · Vite · `svelte-pdf-view` · `pcbrepai
 
 | Платформа | Файл | Как установить |
 | --- | --- | --- |
-| **Windows** | `Canifol_1.7.0_x64-setup.exe` | Скачать из [Releases](https://github.com/invisiblelevel/canifol/releases) и запустить установщик. |
-| **Android** | `Canifol v1.7.0.apk` | Скачать APK, разрешить установку из неизвестных источников, установить. |
+| **Windows** | `Canifol_1.7.1_x64-setup.exe` | Скачать из [Releases](https://github.com/invisiblelevel/canifol/releases) и запустить установщик. |
+| **Android** | `Canifol v1.7.1.apk` | Скачать APK, разрешить установку из неизвестных источников, установить. |
 | **Linux** | `.deb`, `.rpm`, `.AppImage` | Скачать из Releases. Для AppImage: `chmod +x` и запустить. |
 
 ### Сборка из исходников
@@ -208,11 +222,18 @@ Canifol 是一款免费的电子维修技术人员工具。内置元器件计算
 
 **支持 Windows、Android 和 Linux。** 桌面版为标准 Windows 安装程序 (`.exe`)，移动版为独立的 Android APK (`.apk`)，Linux 版为 `.deb`、`.rpm` 和 `.AppImage`（通过 GitHub Actions 自动构建）。所有文件均附在每次发布中。
 
-### 1.7.0 新功能与修复
+### 1.7.1 新功能与修复
+
+- **更多真实元件** — 电感、保险丝、变压器、电位器、开关、继电器和双向晶闸管，均具备实际仿真行为而非占位符。保险丝会熔断并可重置；双向晶闸管由控制极触发，断电后复位；继电器触点随线圈动作；电位器是真正的三端分压器；变压器保持隔离并应用变比。
+- **电源按钮移到电源面板** — 主电源开关现在位于实验室电源面板上，顶部工具栏更简洁。
+- **四个新预设** — 保险丝保护、继电器 + LED、变压器 + LED、双向晶闸管负载开关，以及原有的 555/7805/TL494/74HC00/MCU 示例。
+- **细节修复与优化** — 保险丝/晶闸管状态处理、元件参数标注、所有新元件的 RU/EN/ZH 文本、无滚动条的“元件 / 检查器”紧凑面板，以及所有元件的逼真画布绘制。
+
+#### 来自 1.7.0 的电路板模式
 
 - **实验电路板（测试版）** — 交互式面包板画布，支持 `+V` 和 `GND` 电源轨、吸附网格、缩放/平移、触摸与双指缩放、上下文菜单以及两种主题（琥珀色与钴蓝色）。
 - **虚拟电源与 `UT33A+` 万用表** — 可调直流电源（`0–30 V`、限流、`CV`/`CC` 模式、回路状态与 `+V`/`GND` 探针）搭配 `UT33A+` 万用表（`DC V`、`AC V`、`Ω`、通断蜂鸣图标、二极管、电容）及可拖动吸附探针。
-- **电路求解器与芯片引擎** — 基于 Union-Find 的网络分析、节点电压/电流传播、短路与过载检测、参数化三极管/MOSFET 模型（`hfe`、`vceSat`、`rdsOn`）以及初步的芯片行为引擎（`chips/engine.ts`，涵盖稳压器、`555` 定时器、运放/比较器、逻辑门、驱动器、光耦及按引脚回退）。
+- **电路求解器与芯片引擎** — 基于 Union-Find 的网络分析、节点电压/电流传播（修复为整条网络生效）、短路与过载检测、参数化三极管/MOSFET 模型（`hfe`、`vceSat`、`rdsOn`）以及芯片行为引擎（`chips/engine.ts`，涵盖稳压器、`555` 定时器、PWM 控制器、运放/比较器、逻辑门、驱动器、光耦、MCU GPIO/PWM 和可配置通用芯片）。芯片选择器直接使用引脚图数据库，提供 150+ 进口与苏联芯片/模块，支持搜索、分类过滤和引脚检查器。
 - **多语言界面与参数面板修复** — 支持俄语、英语和中文（导航栏带 `NEW` + `BETA` 标识），并修复了选中元件面板中的参数标签显示与输入框裁剪。
 
 #### 同时包含 1.6.2 新功能与修复
@@ -244,7 +265,7 @@ Canifol 是一款免费的电子维修技术人员工具。内置元器件计算
 - **收藏夹** — 保存 SMD 代码、引脚图和数据表。支持离线 PDF。
 - **BoardView** — 打开 `.fz`、`.cae`、`.cad`、`.bdv`、`.asc`、`.pcb`、`.tvw` 和 `.brd` 文件，高亮网络，搜索元器件，切换 TOP / BOTTOM / 两者图层，三种配色主题（Canifol、OpenBoardView、Light）。
 - **草图板** — 用铅笔/导线/点/文本绘制原理图，图章组件，加载 PCB 照片作为背景，缩放/平移/双指缩放，导出为 PNG。
-- **实验电路板（测试版）** — 配备电源、`UT33A+` 万用表、可拖动探针、参数化三极管及初步芯片模拟的面包板仿真。
+- **实验电路板（测试版）** — 配备电源、`UT33A+` 万用表、可拖动探针、参数化三极管、芯片行为模拟，以及可工作的电感、保险丝、变压器、电位器、开关、继电器和双向晶闸管。
 - **RSS 订阅** — 来自 YouTube（俄语/英语）和 Bilibili（中文）维修频道的视频。Android 上原生全屏，桌面端使用 iframe。
 - **知识库** — 6000+ 个原理图和 BoardView（10+ GB），适用于笔记本电脑、显卡和游戏机。从 Google Drive 同步（带 MEGA 备用源），智能搜索（按型号、类别和文件名），内置查看 PDF 和 BoardView 文件。可离线下载整个数据库，显示进度、速度和预计剩余时间。
 - **本地化** — 英语、俄语和中文，自动检测系统语言。
@@ -258,8 +279,8 @@ Tauri 2 · Svelte 5 (runes) · Rust · Vite · `svelte-pdf-view` · `pcbrepair` 
 
 | 平台 | 文件 | 安装方法 |
 | --- | --- | --- |
-| **Windows** | `Canifol_1.7.0_x64-setup.exe` | 从 [Releases](https://github.com/invisiblelevel/canifol/releases) 下载并运行安装程序。 |
-| **Android** | `Canifol v1.7.0.apk` | 下载 APK，允许从未知来源安装，然后安装。 |
+| **Windows** | `Canifol_1.7.1_x64-setup.exe` | 从 [Releases](https://github.com/invisiblelevel/canifol/releases) 下载并运行安装程序。 |
+| **Android** | `Canifol v1.7.1.apk` | 下载 APK，允许从未知来源安装，然后安装。 |
 | **Linux** | `.deb`、`.rpm`、`.AppImage` | 从 Releases 下载。AppImage 需 `chmod +x` 后运行。 |
 
 ### 从源码构建

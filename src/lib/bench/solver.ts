@@ -8,6 +8,7 @@ import type {
   LogMessageKey,
   PlacedPart,
   PsuTelemetry,
+  PartStateUpdate,
   Wire
 } from './types.js';
 
@@ -17,6 +18,7 @@ export interface SimulationResult {
   activePartUids: Set<string>;
   faultPartUids: Set<string>;
   poweredKeys: Set<string>;
+  stateUpdates: PartStateUpdate[];
   events: Array<{
     level: BenchLogEntry['level'];
     key: LogMessageKey;
@@ -74,6 +76,7 @@ export function simulateCircuit(circuit: BenchCircuit): SimulationResult {
   const faultPartUids = new Set<string>();
   const poweredKeys = new Set<string>();
   const nodeVoltages = new Map<string, number>();
+  const stateUpdates: PartStateUpdate[] = [];
 
   if (!circuit.psu.enabled) {
     return {
@@ -90,6 +93,7 @@ export function simulateCircuit(circuit: BenchCircuit): SimulationResult {
       activePartUids,
       faultPartUids,
       poweredKeys,
+      stateUpdates,
       events
     };
   }
@@ -133,6 +137,18 @@ export function simulateCircuit(circuit: BenchCircuit): SimulationResult {
     else netMembers.set(r, [key]);
   }
 
+  // Выставляем напряжение на всей цепи, а не на один пин. Иначе вольтметр,
+  // соседние детали и подсветка провода на другой стороне провода видели 0.
+  const setNetVoltage = (key: string, voltage: number) => {
+    const root = rootOf(key);
+    const members = netMembers.get(root) ?? [key];
+    for (const member of members) {
+      nodeVoltages.set(member, voltage);
+      if (Math.abs(voltage) > 0.05) poweredKeys.add(member);
+      else poweredKeys.delete(member);
+    }
+  };
+
   const vSourceNets = new Set<string>();
   const gndSourceNets = new Set<string>();
 
@@ -169,6 +185,7 @@ export function simulateCircuit(circuit: BenchCircuit): SimulationResult {
       activePartUids,
       faultPartUids,
       poweredKeys,
+      stateUpdates,
       events
     };
   }
@@ -194,6 +211,7 @@ export function simulateCircuit(circuit: BenchCircuit): SimulationResult {
         const chipRes = stepChipBehavior({
           partUid: part.uid,
           chipId: part.chipId,
+          config: part.chipConfig ?? {},
           psu: circuit.psu,
           pass,
           nodeVoltages,
@@ -203,7 +221,8 @@ export function simulateCircuit(circuit: BenchCircuit): SimulationResult {
           events,
           vSourceNets,
           gndSourceNets,
-          rootOf
+          rootOf,
+          setNetVoltage
         });
         if (pass === 0) totalCurrentA += chipRes.addedCurrentA;
         continue;
@@ -239,12 +258,10 @@ export function simulateCircuit(circuit: BenchCircuit): SimulationResult {
         const r1 = rootOf(k1);
         const r2 = rootOf(k2);
         if (!vSourceNets.has(r1) && !gndSourceNets.has(r1) && v2 > 0.05) {
-          nodeVoltages.set(k1, v2);
-          poweredKeys.add(k1);
+          setNetVoltage(k1, v2);
         }
         if (!vSourceNets.has(r2) && !gndSourceNets.has(r2) && v1 > 0.05) {
-          nodeVoltages.set(k2, v1);
-          poweredKeys.add(k2);
+          setNetVoltage(k2, v1);
         }
 
         if (pass === 0) totalCurrentA += currentA;
@@ -258,14 +275,23 @@ export function simulateCircuit(circuit: BenchCircuit): SimulationResult {
         const vf = part.params.vf ?? 2.0;
 
         if (va - vk >= vf) {
-          activePartUids.add(part.uid);
+          const anodeRoot = rootOf(ka);
+          const cathodeRoot = rootOf(kk);
+          const directRail =
+            (vSourceNets.has(anodeRoot) || gndSourceNets.has(anodeRoot)) &&
+            (vSourceNets.has(cathodeRoot) || gndSourceNets.has(cathodeRoot));
+          // Если светодиод воткнут напрямую между шинами — ток почти не ограничен.
+          // Если в цепи есть резистор, оцениваем его типичным номиналом 330 Ом,
+          // иначе любой LED с резистором ложно уходил бы в перегрузку.
+          const seriesR = directRail ? 22 : 330;
+          const estCurrentA = Math.max(0, (va - vk - vf) / seriesR);
+          if (estCurrentA > 0.0002) activePartUids.add(part.uid);
+
           const rk = rootOf(kk);
           if (!vSourceNets.has(rk) && !gndSourceNets.has(rk)) {
             const outV = Number(Math.max(0, va - vf).toFixed(2));
-            nodeVoltages.set(kk, outV);
-            if (outV > 0.05) poweredKeys.add(kk);
+            setNetVoltage(kk, outV);
           }
-          const estCurrentA = (va - vk - vf) / 22;
           if (estCurrentA > spec.maxCurrentA) {
             faultPartUids.add(part.uid);
             if (pass === 0) {
@@ -308,8 +334,7 @@ export function simulateCircuit(circuit: BenchCircuit): SimulationResult {
           const rk = rootOf(kk);
           if (!vSourceNets.has(rk) && !gndSourceNets.has(rk)) {
             const outV = Number(Math.max(0, va - vf).toFixed(2));
-            nodeVoltages.set(kk, outV);
-            if (outV > 0.05) poweredKeys.add(kk);
+            setNetVoltage(kk, outV);
           }
           if (pass === 0) totalCurrentA += 0.01;
         }
@@ -326,8 +351,7 @@ export function simulateCircuit(circuit: BenchCircuit): SimulationResult {
           const rk = rootOf(kk);
           if (!vSourceNets.has(rk) && !gndSourceNets.has(rk)) {
             const outV = Number((va + vz).toFixed(2));
-            nodeVoltages.set(kk, outV);
-            if (outV > 0.05) poweredKeys.add(kk);
+            setNetVoltage(kk, outV);
           }
           if (pass === 0) totalCurrentA += 0.015;
         }
@@ -372,8 +396,7 @@ export function simulateCircuit(circuit: BenchCircuit): SimulationResult {
           const re = rootOf(ke);
           if (!vSourceNets.has(re) && !gndSourceNets.has(re) && vc > ve) {
             const outV = Number(Math.max(ve, vc - vceSat).toFixed(2));
-            nodeVoltages.set(ke, outV);
-            if (outV > 0.05) poweredKeys.add(ke);
+            setNetVoltage(ke, outV);
           }
         }
       }
@@ -417,8 +440,7 @@ export function simulateCircuit(circuit: BenchCircuit): SimulationResult {
           const rc = rootOf(kc);
           if (!vSourceNets.has(rc) && !gndSourceNets.has(rc) && ve > 0.05) {
             const outV = Number(Math.max(vc, ve - vceSat).toFixed(2));
-            nodeVoltages.set(kc, outV);
-            if (outV > 0.05) poweredKeys.add(kc);
+            setNetVoltage(kc, outV);
           }
         }
       }
@@ -461,8 +483,7 @@ export function simulateCircuit(circuit: BenchCircuit): SimulationResult {
           const rs = rootOf(ks);
           if (!vSourceNets.has(rs) && !gndSourceNets.has(rs)) {
             const outV = Number(Math.max(0, vd - vDrop).toFixed(2));
-            nodeVoltages.set(ks, outV);
-            if (outV > 0.05) poweredKeys.add(ks);
+            setNetVoltage(ks, outV);
           }
         }
       }
@@ -505,11 +526,207 @@ export function simulateCircuit(circuit: BenchCircuit): SimulationResult {
           const rd = rootOf(kd);
           if (!vSourceNets.has(rd) && !gndSourceNets.has(rd) && vs > 0.05) {
             const outV = Number(Math.max(0, vs - vDrop).toFixed(2));
-            nodeVoltages.set(kd, outV);
-            if (outV > 0.05) poweredKeys.add(kd);
+            setNetVoltage(kd, outV);
           }
         }
       }
+
+      if (part.kind === 'inductor') {
+        const k1 = pKey('1');
+        const k2 = pKey('2');
+        const v1 = nodeVoltages.get(k1) ?? 0;
+        const v2 = nodeVoltages.get(k2) ?? 0;
+        const dcr = 0.05;
+        const currentA = Math.abs(v1 - v2) / dcr;
+        if (currentA > 0.0002) activePartUids.add(part.uid);
+        if (currentA > spec.maxCurrentA) {
+          faultPartUids.add(part.uid);
+          if (pass === 0) {
+            events.push({
+              level: 'warn',
+              key: 'partOverload',
+              params: { uid: part.uid, actual: currentA.toFixed(3), max: spec.maxCurrentA }
+            });
+          }
+        }
+        if (pass === 0) totalCurrentA += Math.min(currentA, circuit.psu.currentLimitA * 2);
+        if (v1 > 0.05 && !vSourceNets.has(rootOf(k2)) && !gndSourceNets.has(rootOf(k2))) {
+          setNetVoltage(k2, v1);
+        } else if (v2 > 0.05 && !vSourceNets.has(rootOf(k1)) && !gndSourceNets.has(rootOf(k1))) {
+          setNetVoltage(k1, v2);
+        }
+      }
+
+      if (part.kind === 'fuse') {
+        if (part.state?.blown) {
+          // Перегоревший предохранитель разрывает цепь.
+        } else {
+          const k1 = pKey('1');
+          const k2 = pKey('2');
+          const v1 = nodeVoltages.get(k1) ?? 0;
+          const v2 = nodeVoltages.get(k2) ?? 0;
+          const r1 = rootOf(k1);
+          const r2 = rootOf(k2);
+          const acrossRails =
+            (vSourceNets.has(r1) && gndSourceNets.has(r2)) ||
+            (gndSourceNets.has(r1) && vSourceNets.has(r2));
+          if (acrossRails) {
+            // Прямое КЗ через предохранитель: он должен сгореть.
+            if (pass === 0) totalCurrentA += circuit.psu.currentLimitA * 2;
+            activePartUids.add(part.uid);
+          } else {
+            const currentA = Math.abs(v1 - v2) / 0.01;
+            if (currentA > 0.0002) activePartUids.add(part.uid);
+            if (pass === 0) totalCurrentA += Math.min(currentA, circuit.psu.currentLimitA * 2);
+            if (v1 > 0.05 && !vSourceNets.has(r2) && !gndSourceNets.has(r2)) setNetVoltage(k2, v1);
+            else if (v2 > 0.05 && !vSourceNets.has(r1) && !gndSourceNets.has(r1)) setNetVoltage(k1, v2);
+          }
+        }
+      }
+
+      if (part.kind === 'switch') {
+        if (part.state?.closed) {
+          const k1 = pKey('1');
+          const k2 = pKey('2');
+          const v1 = nodeVoltages.get(k1) ?? 0;
+          const v2 = nodeVoltages.get(k2) ?? 0;
+          const r1 = rootOf(k1);
+          const r2 = rootOf(k2);
+          activePartUids.add(part.uid);
+          if (v1 > 0.05 && !vSourceNets.has(r2) && !gndSourceNets.has(r2)) setNetVoltage(k2, v1);
+          else if (v2 > 0.05 && !vSourceNets.has(r1) && !gndSourceNets.has(r1)) setNetVoltage(k1, v2);
+        }
+      }
+
+      if (part.kind === 'potentiometer') {
+        const kA = pKey('A');
+        const kW = pKey('W');
+        const kB = pKey('B');
+        const vA = nodeVoltages.get(kA) ?? 0;
+        const vB = nodeVoltages.get(kB) ?? 0;
+        const vW = nodeVoltages.get(kW) ?? 0;
+        const totalOhms = Math.max(10, part.params.ohms ?? 10000);
+        const wiper = Math.max(0, Math.min(100, part.params.wiper ?? 50)) / 100;
+        const rAW = Math.max(0.5, totalOhms * wiper);
+        const rWB = Math.max(0.5, totalOhms * (1 - wiper));
+        const vWTarget = vA + (vB - vA) * wiper;
+        if (Math.abs(vA - vB) > 0.05) {
+          activePartUids.add(part.uid);
+          const rw = rootOf(kW);
+          if (!vSourceNets.has(rw) && !gndSourceNets.has(rw)) setNetVoltage(kW, vWTarget);
+          const currentA = Math.abs(vA - vW) / rAW + Math.abs(vW - vB) / rWB;
+          if (pass === 0) totalCurrentA += Math.min(currentA, circuit.psu.currentLimitA * 2);
+        }
+      }
+
+      if (part.kind === 'relay') {
+        const kA1 = pKey('A1');
+        const kA2 = pKey('A2');
+        const kCOM = pKey('COM');
+        const kNO = pKey('NO');
+        const kNC = pKey('NC');
+        const coilV = (nodeVoltages.get(kA1) ?? 0) - (nodeVoltages.get(kA2) ?? 0);
+        const pullIn = part.params.pullInV ?? 5;
+        const coilOhms = Math.max(10, part.params.coilOhms ?? 400);
+        if (Math.abs(coilV) >= pullIn) {
+          activePartUids.add(part.uid);
+          const contact = kNO;
+          const vContact = nodeVoltages.get(contact) ?? 0;
+          const vCom = nodeVoltages.get(kCOM) ?? 0;
+          const rc = rootOf(kCOM);
+          const rn = rootOf(contact);
+          if (vContact > 0.05 && !vSourceNets.has(rc) && !gndSourceNets.has(rc)) setNetVoltage(kCOM, vContact);
+          else if (vCom > 0.05 && !vSourceNets.has(rn) && !gndSourceNets.has(rn)) setNetVoltage(contact, vCom);
+          if (pass === 0) totalCurrentA += Math.min(Math.abs(coilV) / coilOhms, circuit.psu.currentLimitA * 2);
+        } else {
+          const vNC = nodeVoltages.get(kNC) ?? 0;
+          const vCom = nodeVoltages.get(kCOM) ?? 0;
+          const rc = rootOf(kCOM);
+          const rnc = rootOf(kNC);
+          if (vNC > 0.05 && !vSourceNets.has(rc) && !gndSourceNets.has(rc)) setNetVoltage(kCOM, vNC);
+          else if (vCom > 0.05 && !vSourceNets.has(rnc) && !gndSourceNets.has(rnc)) setNetVoltage(kNC, vCom);
+        }
+      }
+
+      if (part.kind === 'transformer') {
+        const kP1 = pKey('P1');
+        const kP2 = pKey('P2');
+        const kS1 = pKey('S1');
+        const kS2 = pKey('S2');
+        const vP1 = nodeVoltages.get(kP1) ?? 0;
+        const vP2 = nodeVoltages.get(kP2) ?? 0;
+        const vS1 = nodeVoltages.get(kS1) ?? 0;
+        const vS2 = nodeVoltages.get(kS2) ?? 0;
+        const primaryV = vP1 - vP2;
+        const ratio = Math.max(0.01, Math.min(10, part.params.ratio ?? 0.1));
+        const secondaryV = primaryV * ratio;
+        if (Math.abs(primaryV) > 0.05) {
+          activePartUids.add(part.uid);
+          const s1Root = rootOf(kS1);
+          const s2Root = rootOf(kS2);
+          const s2IsRef = gndSourceNets.has(s2Root) || Math.abs(vS2) < 0.05;
+          const s1IsRef = gndSourceNets.has(s1Root) || Math.abs(vS1) < 0.05;
+          if (s2IsRef && !vSourceNets.has(s1Root) && !gndSourceNets.has(s1Root)) setNetVoltage(kS1, vS2 + secondaryV);
+          else if (s1IsRef && !vSourceNets.has(s2Root) && !gndSourceNets.has(s2Root)) setNetVoltage(kS2, vS1 - secondaryV);
+          else {
+            if (!vSourceNets.has(s1Root) && !gndSourceNets.has(s1Root)) setNetVoltage(kS1, secondaryV);
+            if (!vSourceNets.has(s2Root) && !gndSourceNets.has(s2Root)) setNetVoltage(kS2, 0);
+          }
+          if (pass === 0) totalCurrentA += 0.01;
+        }
+      }
+
+      if (part.kind === 'triac') {
+        const kMT1 = pKey('MT1');
+        const kMT2 = pKey('MT2');
+        const kG = pKey('G');
+        const vMT1 = nodeVoltages.get(kMT1) ?? 0;
+        const vMT2 = nodeVoltages.get(kMT2) ?? 0;
+        const vG = nodeVoltages.get(kG) ?? 0;
+        const gateV = vG - vMT1;
+        const mainV = Math.abs(vMT2 - vMT1);
+        const vgt = Math.max(0.5, part.params.vgt ?? 1.5);
+        const ih = Math.max(0.001, part.params.ih ?? 0.02);
+        const isOn = Boolean(part.state?.on);
+        if (!isOn && gateV >= vgt && mainV > 0.7) {
+          activePartUids.add(part.uid);
+          if (!stateUpdates.some((u) => u.uid === part.uid && u.key === 'on')) {
+            stateUpdates.push({ uid: part.uid, key: 'on', value: true });
+            events.push({ level: 'info', key: 'triacOn', params: { uid: part.uid } });
+          }
+        } else if (isOn) {
+          // Если ток нагрузки ниже тока удержания — симистор закрывается.
+          if (mainV > 0.05 && mainV / 0.05 < ih) {
+            if (!stateUpdates.some((u) => u.uid === part.uid && u.key === 'on')) {
+              stateUpdates.push({ uid: part.uid, key: 'on', value: false });
+            }
+          } else {
+            // В DC-модели симистор остаётся включённым до сброса/снятия питания;
+            // ток нагрузки считают подключённые детали.
+            activePartUids.add(part.uid);
+            if (vMT2 > vMT1 && !vSourceNets.has(rootOf(kMT1)) && !gndSourceNets.has(rootOf(kMT1))) {
+              setNetVoltage(kMT1, vMT2);
+            } else if (vMT1 > vMT2 && !vSourceNets.has(rootOf(kMT2)) && !gndSourceNets.has(rootOf(kMT2))) {
+              setNetVoltage(kMT2, vMT1);
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // Предохранитель перегорает, если через него/цепь пошёл ток выше номинала.
+  for (const part of circuit.parts) {
+    if (part.kind !== 'fuse' || part.state?.blown) continue;
+    const rating = Math.max(0.05, part.params.ratingA ?? 1);
+    if (totalCurrentA > rating) {
+      faultPartUids.add(part.uid);
+      stateUpdates.push({ uid: part.uid, key: 'blown', value: true });
+      events.push({
+        level: 'error',
+        key: 'fuseBlown',
+        params: { uid: part.uid, rating: rating.toFixed(2) }
+      });
     }
   }
 
@@ -554,6 +771,7 @@ export function simulateCircuit(circuit: BenchCircuit): SimulationResult {
     activePartUids,
     faultPartUids,
     poweredKeys,
+    stateUpdates,
     events
   };
 }

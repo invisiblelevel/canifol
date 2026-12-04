@@ -154,19 +154,147 @@ export const BENCH_CATALOG: Record<PartKind, PartSpec> = {
       { key: 'rdsOn', labelKey: 'bench.parts.mosfet_p.paramRdsOn', min: 0.01, max: 10.0, step: 0.01, unit: 'Ω' }
     ],
     defaultParams: { vth: 2.5, rdsOn: 0.15 }
+  },
+  inductor: {
+    kind: 'inductor',
+    nameKey: 'bench.parts.inductor.name',
+    badgeText: 'L',
+    spanCols: 3,
+    spanRows: 1,
+    maxCurrentA: 3.0,
+    pins: [
+      { id: '1', labelKey: 'bench.parts.inductor.pin1', dCol: 0, dRow: 0 },
+      { id: '2', labelKey: 'bench.parts.inductor.pin2', dCol: 3, dRow: 0 }
+    ],
+    params: [
+      { key: 'mh', labelKey: 'bench.parts.inductor.paramMh', min: 0.001, max: 100000, step: 0.1, unit: 'mH' }
+    ],
+    defaultParams: { mh: 10 }
+  },
+  fuse: {
+    kind: 'fuse',
+    nameKey: 'bench.parts.fuse.name',
+    badgeText: 'FUSE',
+    spanCols: 2,
+    spanRows: 1,
+    maxCurrentA: 20,
+    pins: [
+      { id: '1', labelKey: 'bench.parts.fuse.pin1', dCol: 0, dRow: 0 },
+      { id: '2', labelKey: 'bench.parts.fuse.pin2', dCol: 2, dRow: 0 }
+    ],
+    params: [
+      { key: 'ratingA', labelKey: 'bench.parts.fuse.paramRating', min: 0.05, max: 20, step: 0.05, unit: 'A' }
+    ],
+    defaultParams: { ratingA: 1 }
+  },
+  potentiometer: {
+    kind: 'potentiometer',
+    nameKey: 'bench.parts.potentiometer.name',
+    badgeText: 'POT',
+    spanCols: 4,
+    spanRows: 2,
+    maxCurrentA: 0.25,
+    pins: [
+      { id: 'A', labelKey: 'bench.parts.potentiometer.pinA', dCol: 0, dRow: 0 },
+      { id: 'W', labelKey: 'bench.parts.potentiometer.pinW', dCol: 2, dRow: 1 },
+      { id: 'B', labelKey: 'bench.parts.potentiometer.pinB', dCol: 4, dRow: 0 }
+    ],
+    params: [
+      { key: 'ohms', labelKey: 'bench.parts.potentiometer.paramOhms', min: 10, max: 1000000, step: 10, unit: 'Ω' },
+      { key: 'wiper', labelKey: 'bench.parts.potentiometer.paramWiper', min: 0, max: 100, step: 1, unit: '%' }
+    ],
+    defaultParams: { ohms: 10000, wiper: 50 }
+  },
+  switch: {
+    kind: 'switch',
+    nameKey: 'bench.parts.switch.name',
+    badgeText: 'SW',
+    spanCols: 2,
+    spanRows: 1,
+    maxCurrentA: 5,
+    pins: [
+      { id: '1', labelKey: 'bench.parts.switch.pin1', dCol: 0, dRow: 0 },
+      { id: '2', labelKey: 'bench.parts.switch.pin2', dCol: 2, dRow: 0 }
+    ],
+    params: [],
+    defaultParams: {}
+  },
+  relay: {
+    kind: 'relay',
+    nameKey: 'bench.parts.relay.name',
+    badgeText: 'K',
+    spanCols: 4,
+    spanRows: 3,
+    maxCurrentA: 5,
+    pins: [
+      { id: 'A1', labelKey: 'bench.parts.relay.pinA1', dCol: 0, dRow: 0 },
+      { id: 'A2', labelKey: 'bench.parts.relay.pinA2', dCol: 0, dRow: 2 },
+      { id: 'COM', labelKey: 'bench.parts.relay.pinCOM', dCol: 4, dRow: 0 },
+      { id: 'NO', labelKey: 'bench.parts.relay.pinNO', dCol: 4, dRow: 1 },
+      { id: 'NC', labelKey: 'bench.parts.relay.pinNC', dCol: 4, dRow: 2 }
+    ],
+    params: [
+      { key: 'coilOhms', labelKey: 'bench.parts.relay.paramCoilOhms', min: 50, max: 2000, step: 10, unit: 'Ω' },
+      { key: 'pullInV', labelKey: 'bench.parts.relay.paramPullIn', min: 1, max: 24, step: 0.5, unit: 'V' }
+    ],
+    defaultParams: { coilOhms: 400, pullInV: 5 }
+  },
+  transformer: {
+    kind: 'transformer',
+    nameKey: 'bench.parts.transformer.name',
+    badgeText: 'TR',
+    spanCols: 4,
+    spanRows: 3,
+    maxCurrentA: 5,
+    pins: [
+      { id: 'P1', labelKey: 'bench.parts.transformer.pinP1', dCol: 0, dRow: 0 },
+      { id: 'P2', labelKey: 'bench.parts.transformer.pinP2', dCol: 0, dRow: 2 },
+      { id: 'S1', labelKey: 'bench.parts.transformer.pinS1', dCol: 4, dRow: 0 },
+      { id: 'S2', labelKey: 'bench.parts.transformer.pinS2', dCol: 4, dRow: 2 }
+    ],
+    params: [
+      { key: 'ratio', labelKey: 'bench.parts.transformer.paramRatio', min: 0.01, max: 10, step: 0.01, unit: ':1' },
+      { key: 'powerW', labelKey: 'bench.parts.transformer.paramPower', min: 1, max: 1000, step: 1, unit: 'W' }
+    ],
+    defaultParams: { ratio: 0.1, powerW: 50 }
+  },
+  triac: {
+    kind: 'triac',
+    nameKey: 'bench.parts.triac.name',
+    badgeText: 'TRIAC',
+    spanCols: 3,
+    spanRows: 2,
+    maxCurrentA: 8,
+    pins: [
+      { id: 'MT1', labelKey: 'bench.parts.triac.pinMT1', dCol: 0, dRow: 0 },
+      { id: 'MT2', labelKey: 'bench.parts.triac.pinMT2', dCol: 3, dRow: 0 },
+      { id: 'G', labelKey: 'bench.parts.triac.pinG', dCol: 1, dRow: 2 }
+    ],
+    params: [
+      { key: 'vgt', labelKey: 'bench.parts.triac.paramVgt', min: 0.5, max: 3, step: 0.1, unit: 'V' },
+      { key: 'ih', labelKey: 'bench.parts.triac.paramIh', min: 0.001, max: 0.5, step: 0.001, unit: 'A' }
+    ],
+    defaultParams: { vgt: 1.5, ih: 0.02 }
   }
 };
 
 export const PART_KINDS: PartKind[] = [
   'resistor',
-  'led',
   'capacitor',
+  'inductor',
+  'potentiometer',
+  'led',
   'diode',
   'zener',
+  'fuse',
+  'switch',
+  'relay',
+  'transformer',
   'npn',
   'pnp',
   'mosfet_n',
-  'mosfet_p'
+  'mosfet_p',
+  'triac'
 ];
 
 export const LINE_COLORS = {

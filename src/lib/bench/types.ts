@@ -8,7 +8,14 @@ export type PartKind =
   | 'mosfet_n'
   | 'mosfet_p'
   | 'led'
-  | 'chip';
+  | 'chip'
+  | 'inductor'
+  | 'fuse'
+  | 'potentiometer'
+  | 'switch'
+  | 'relay'
+  | 'transformer'
+  | 'triac';
 
 export type DmmMode = 'dc_v' | 'ac_v' | 'resistance' | 'continuity' | 'diode' | 'capacitance';
 
@@ -48,6 +55,22 @@ export interface PlacedPart {
   params: Record<string, number>;
   /** Только для kind === 'chip': идентификатор в pinoutsIcsData. */
   chipId?: string;
+  /** Настройки поведения микросхемы (режим, ШИМ, вывод МК). */
+  chipConfig?: ChipConfig;
+  /** Состояние коммутационных деталей: предохранитель, симистор, ключ. */
+  state?: Record<string, boolean | number>;
+}
+
+export type ChipMode = 'off' | 'astable' | 'monostable' | 'bistable' | 'pwm';
+export type ChipPinMode = 'input' | 'high' | 'low' | 'pwm';
+
+export interface ChipConfig {
+  mode?: ChipMode;
+  duty?: number;
+  freq?: number;
+  vout?: number;
+  pinId?: string;
+  pinMode?: ChipPinMode;
 }
 
 export interface Wire {
@@ -102,6 +125,12 @@ export interface ProbeState {
 
 export type BenchLogLevel = 'info' | 'warn' | 'error';
 
+export interface PartStateUpdate {
+  uid: string;
+  key: string;
+  value: boolean | number;
+}
+
 export type LogMessageKey =
   | 'psuEnabled'
   | 'circuitHealthy'
@@ -114,7 +143,10 @@ export type LogMessageKey =
   | 'partRemoved'
   | 'wireAdded'
   | 'wireRemoved'
-  | 'circuitReset';
+  | 'circuitReset'
+  | 'fuseBlown'
+  | 'triacOn'
+  | 'relayOn';
 
 export interface BenchLogEntry {
   id: string;
