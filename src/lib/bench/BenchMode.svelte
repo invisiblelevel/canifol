@@ -160,6 +160,7 @@
   let activeTipPos = $state(null);
 
   let canvasEl = $state(null);
+  let canvasResizeTick = $state(0);
   let hoverSnapKey = $state(null);
   let worldPointer = $state({ x: 0, y: 0 });
 
@@ -190,6 +191,7 @@
     const updateViewport = () => {
       const mobile = window.innerWidth < 768;
       isMobileViewport = mobile;
+      canvasResizeTick++;
       if (mobile) {
         toolMode = 'hand';
         wiringFromKey = null;
@@ -221,6 +223,17 @@
     storageHydrated = true;
 
     return () => window.removeEventListener('resize', updateViewport);
+  });
+
+  $effect(() => {
+    if (!canvasEl) return;
+    const ro = new ResizeObserver(() => {
+      // A canvas bitmap is not resized by CSS. Redraw whenever its CSS box
+      // changes (window resize, panel resize, orientation change).
+      canvasResizeTick++;
+    });
+    ro.observe(canvasEl);
+    return () => ro.disconnect();
   });
 
   let saveTimer = null;
@@ -1348,7 +1361,8 @@ const PARAM_FALLBACK_LABELS = {
       zoom,
       panX,
       panY,
-      mobileTab
+      mobileTab,
+      canvasResizeTick
     ];
     void _deps;
     if (!canvasEl) return;
@@ -1452,7 +1466,19 @@ const PARAM_FALLBACK_LABELS = {
     }
 
     for (const part of parts) {
-      const spec = BENCH_CATALOG[part.kind];
+      const chipLayout = part.kind === 'chip' && part.chipId ? getChipLayout(part.chipId) : null;
+      // `chip` is not in BENCH_CATALOG (it is a database-backed part). Give the
+      // renderer a small geometry shim; without it spec.spanCols threw on the
+      // first chip and aborted the whole canvas draw (no wires/parts at all).
+      const spec = part.kind === 'chip'
+        ? (chipLayout ? {
+            spanCols: chipLayout.spanCols,
+            spanRows: chipLayout.spanRows,
+            pins: chipLayout.pins,
+            badgeText: ''
+          } : null)
+        : BENCH_CATALOG[part.kind];
+      if (!spec) continue;
       const anchor = gridToCanvas(part.col, part.row);
       const isSelected = part.uid === selectedPartUid;
       const isLit = sim.activePartUids.has(part.uid);
