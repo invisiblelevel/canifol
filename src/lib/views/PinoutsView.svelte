@@ -6,6 +6,8 @@
   import { pinouts } from '../data/pinouts/index.js';
   import MicrochipScheme from '../components/pinouts/MicrochipScheme.svelte';
   import DevBoardScheme from '../components/pinouts/DevBoardScheme.svelte';
+  import LampScheme from '../components/pinouts/LampScheme.svelte';
+  import { findLamp } from '../data/pinouts/lamps.js';
   import { favoritesStore } from '../stores/favorites.svelte.js';
   import { navStore } from '../stores/navigation.svelte.js';
   import { ru } from '../i18n/ru/index.js';
@@ -17,6 +19,24 @@
   /// EN/ZH pin tables for the newer dev boards) from the Russian table.  Without
   /// this, an EN user saw only 2 of 20 pins on the Arduino Mega.
   function dataFor(tab, id) {
+    if (tab === 'lamps') {
+      const lamp = findLamp(id);
+      const local = strings.pinoutsLampsData;
+      const fallback = ru.pinoutsLampsData;
+      const L = local || fallback;
+      const pins = {};
+      for (const [number, code] of Object.entries(lamp.pins)) {
+        pins[number] = {
+          name: code,
+          desc: L?.pinNames?.[code] || code
+        };
+      }
+      return {
+        name: lamp.name,
+        desc: L?.desc?.[lamp.descKey] || '',
+        pins
+      };
+    }
     const local = tab === 'soviet' ? strings.pinoutsSovietData?.[id]
       : tab === 'devBoards' ? strings.pinoutsDevBoardsData?.[id]
       : tab === 'ics' ? strings.pinoutsIcsData?.[id]
@@ -42,6 +62,7 @@
   let activeTab = $state(initialTab);
   let activeId = $state(initialId);
   let search = $state('');
+  let lampGroup = $state('all');
 
   // The jump payload (from Favorites) has been consumed by the initial props;
   // leaving it in the store made the next visit open the same part again.
@@ -50,6 +71,7 @@
   const currentList = $derived(pinouts[activeTab] || []);
 
   const filteredList = $derived(currentList.filter(c => {
+    if (activeTab === 'lamps' && lampGroup !== 'all' && c.group !== lampGroup) return false;
     if (!search) return true;
     const name = dataFor(activeTab, c.id)?.name;
     const query = search.toLowerCase();
@@ -66,6 +88,7 @@
     activeTab = tab;
     activeId = pinouts[tab][0]?.id ?? '';
     search = '';
+    lampGroup = 'all';
   }
 
   // Следим, чтобы при поиске activeId не улетал в пустоту
@@ -106,6 +129,9 @@
     <button class="tab-btn" class:active={activeTab === 'devBoards'} onclick={() => switchTab('devBoards')}>
       {strings.pinoutsTabs.devBoards}
     </button>
+    <button class="tab-btn" class:active={activeTab === 'lamps'} onclick={() => switchTab('lamps')}>
+      {strings.pinoutsTabs.lamps}
+    </button>
   </div>
 
   <div class="pinout-layout">
@@ -117,6 +143,17 @@
           bind:value={search} 
         />
       </div>
+      {#if activeTab === 'lamps'}
+        <div class="lamp-groups">
+          <button class:active={lampGroup === 'all'} onclick={() => (lampGroup = 'all')}>{strings.pinoutsLampsData?.all || 'Все'}</button>
+          <button class:active={lampGroup === 'indicator'} onclick={() => (lampGroup = 'indicator')}>
+            {strings.pinoutsLampsData?.groups?.indicator || 'Индикаторные'}
+          </button>
+          <button class:active={lampGroup === 'amplifier'} onclick={() => (lampGroup = 'amplifier')}>
+            {strings.pinoutsLampsData?.groups?.amplifier || 'Усилители'}
+          </button>
+        </div>
+      {/if}
       <div class="pinout-nav__list custom-scrollbar">
         {#each filteredList as conn (conn.id)}
           <button 
@@ -366,6 +403,14 @@
             {/if}
           {:else if activeTab === 'devBoards'}
             <DevBoardScheme {activeId} />
+          {:else if activeTab === 'lamps'}
+            <LampScheme
+              lamp={findLamp(activeId)}
+              groupLabel={strings.pinoutsLampsData?.groups?.[findLamp(activeId).group] || ''}
+              pin1Label={strings.pinoutsLampsData?.pin1 || 'Пин 1'}
+              keyLabel={strings.pinoutsLampsData?.key || 'КЛЮЧ'}
+              pin1Hint={strings.pinoutsLampsData?.pin1Hint || ''}
+            />
           {:else}
             <MicrochipScheme {activeId} />
           {/if}
@@ -384,7 +429,7 @@
               {#each activePins as pinNumber (pinNumber)}
                 {@const pinInfo = activeData.pins ? activeData.pins[pinNumber] : null}
                 {#if pinInfo}
-                  <tr>
+                  <tr class:pin-one={activeTab === 'lamps' && pinNumber === activePins[0]}>
                     <td class="pinout-table__num">{pinNumber}</td>
                     <td class="pinout-table__name">{pinInfo.name}</td>
                     <td class="pinout-table__desc">{pinInfo.desc}</td>
@@ -408,6 +453,11 @@
   .tab-btn { padding: var(--space-2) var(--space-4); border-radius: var(--radius-md); color: var(--text-secondary); font-size: var(--font-size-sm); font-weight: 600; transition: background var(--transition-fast), color var(--transition-fast); white-space: nowrap; }
   .tab-btn:hover { background: var(--bg-elevated-2); color: var(--text-primary); }
   .tab-btn.active { background: var(--accent-dim); color: var(--accent); }
+  .lamp-groups { display: flex; gap: 4px; flex-wrap: wrap; }
+  .lamp-groups button { flex: 1; min-width: 0; padding: 5px 6px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); color: var(--text-muted); font-size: 0.6875rem; font-weight: 650; }
+  .lamp-groups button.active { background: var(--accent-dim); color: var(--accent); border-color: var(--accent); }
+  .pinout-table tr.pin-one { background: rgba(255, 59, 48, 0.09); }
+  .pinout-table tr.pin-one .pinout-table__num { color: #ff6b5f; font-weight: 800; }
   
   .pinout-layout { display: grid; grid-template-columns: 240px 1fr; gap: var(--space-4); min-height: 500px; }
   .pinout-nav { display: flex; flex-direction: column; gap: var(--space-2); border-right: 1px solid var(--border-subtle); padding-right: var(--space-3); height: 100%; max-height: 70vh; }

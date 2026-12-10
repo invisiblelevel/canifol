@@ -12,6 +12,28 @@
   let { children, title = '', onOpenAbout = () => {} } = $props();
 
   let menuOpen = $state(false);
+  let sidebarWidth = $state(Number(localStorage.getItem('canifol_sidebar_width')) || 240);
+  let sidebarResizing = false;
+  let sidebarStartX = 0;
+  let sidebarStartW = 0;
+
+  function beginSidebarResize(e) {
+    e.preventDefault();
+    sidebarResizing = true;
+    sidebarStartX = e.clientX;
+    sidebarStartW = sidebarWidth;
+    window.addEventListener('pointermove', onSidebarResize);
+    window.addEventListener('pointerup', endSidebarResize, { once: true });
+  }
+  function onSidebarResize(e) {
+    if (!sidebarResizing) return;
+    sidebarWidth = Math.max(190, Math.min(420, sidebarStartW + e.clientX - sidebarStartX));
+    localStorage.setItem('canifol_sidebar_width', String(sidebarWidth));
+  }
+  function endSidebarResize() {
+    sidebarResizing = false;
+    window.removeEventListener('pointermove', onSidebarResize);
+  }
 
   function toggleMenu() { menuOpen = !menuOpen; }
   function closeMenu() { menuOpen = false; }
@@ -27,7 +49,7 @@
   });
 </script>
 
-<div class="shell" class:mobile={layoutStore.isMobile}>
+<div class="shell" class:mobile={layoutStore.isMobile} style={`--sidebar-width:${sidebarWidth}px`}>
   {#if layoutStore.isMobile}
     <header class="topbar no-select">
       <button type="button" class="topbar__burger" aria-label={strings.nav.menu} onclick={toggleMenu}>
@@ -116,6 +138,7 @@
           </button>
         </div>
       </div>
+      <div class="sidebar-resizer" onpointerdown={beginSidebarResize} title={strings.common.resize || 'Изменить ширину'}></div>
     </aside>
   {/if}
 
@@ -140,7 +163,18 @@
     overflow-y: auto; 
     overflow-x: hidden; /* УБИРАЕТ ТУ САМУЮ ПОЛОСОЧКУ */
     min-width: 0;
+    position: relative;
   }
+  .sidebar-resizer {
+    position: absolute; top: 0; right: 0; bottom: 0; width: 7px;
+    cursor: col-resize; z-index: 5; touch-action: none;
+  }
+  .sidebar-resizer::after {
+    content: '↔'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    color: var(--border-strong); font-size: 0.8rem; opacity: 0; transition: opacity .15s;
+    background: var(--bg-elevated); border-radius: 4px; padding: 2px 1px;
+  }
+  .sidebar-resizer:hover::after { opacity: 1; color: var(--accent); }
 
   .sidebar__brand {
     display: flex; flex-direction: column; align-items: center; text-align: center;

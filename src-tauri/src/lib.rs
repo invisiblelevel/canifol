@@ -11,6 +11,7 @@ mod tvw_canifol;
 mod tme;
 mod net;
 mod firmware;
+mod capsule;
 
 use std::fs;
 use std::io::Write;
@@ -611,6 +612,9 @@ pub fn run() {
             firmware::search_firmware,
             firmware::export_firmware_range,
             firmware::compare_firmware,
+            firmware::convert_firmware,
+            capsule::inspect_bios_capsule,
+            capsule::extract_bios_from_capsule,
             firmware::create_firmware_backup,
             firmware::save_firmware,
             firmware::apply_firmware_region,

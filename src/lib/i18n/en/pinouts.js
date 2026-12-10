@@ -1,5 +1,6 @@
 import { pinoutsIcs } from './pinoutsIcs.js';
 import { pinoutsIcs2 } from './pinoutsIcs_2.js';
+import { pinoutsLampsData } from './pinoutsLamps.js';
 
 const mergedIcsData = { ...pinoutsIcs, ...pinoutsIcs2 };
 
@@ -8,7 +9,8 @@ export const pinouts = {
     connectors: 'Connectors',
     ics: 'Microchips',
     soviet: 'Soviet',
-    devBoards: 'Dev Boards'
+    devBoards: 'Dev Boards',
+    lamps: 'Lamps'
   },
   pinouts: {
     title: 'Pinouts',
@@ -99,5 +101,6 @@ export const pinouts = {
       name: 'Raspberry Pi Pico', desc: 'RP2040 Microcontroller (40 pins)',
       pins: { '1': { name: 'GP0', desc: 'GPIO 0' }, '2': { name: 'GP1', desc: 'GPIO 1' } }
     }
-  }
+  },
+  pinoutsLampsData
 };

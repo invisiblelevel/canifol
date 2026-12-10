@@ -15,7 +15,7 @@ export const common = {
   common: {
     comingSoon: 'Calculator coming soon',
     comingSoonHint: 'This section is under development. Switch to other tabs for now.',
-    version: 'Version', language: 'Language', theme: 'Theme',
+    version: 'Version', language: 'Language', theme: 'Theme', resize: 'Resize',
     help: 'Section help',
     themeDark: 'Dark', themeLight: 'Light',
     computed: 'computed', reset: 'Reset',
@@ -214,6 +214,14 @@ export const common = {
     cancel: 'Cancel',
     helpTitle: 'Firmware / Dumps help',
     dropHere: 'Drop the dump here',
+    converter: 'Converter',
+    converterDesc: 'Conversion preserves every byte. BIN, Intel HEX, Motorola S-record and UF2 are supported. UEFI/AMI BIOS capsules are unpacked to raw payload with a warning; exotic vendor containers need a dedicated parser.',
+    targetFormat: 'Target format',
+    baseAddress: 'Base address',
+    familyId: 'Family ID (UF2)',
+    uf2Hint: 'The board bootloader needs its own Family ID. Without it the UF2 can be rejected.',
+    convert: 'Convert',
+    converted: 'Converted',
     helpSections: [
       { title: 'Opening a dump', text: 'Use “Open dump” or drag a file into this window. SPI NOR, NAND, eMMC, BIOS/UEFI, Intel ME, EC, GPU VBIOS and SPD are supported.' },
       { title: 'Regions and signatures', text: 'The left column shows the Intel Flash Descriptor regions and detected signatures. Click a row to jump the hex viewer to its offset.' },
@@ -223,6 +231,7 @@ export const common = {
       { title: 'Intel ME', text: 'The ME wizard shows the region and warns about brick risk. ME fill only runs after confirmation and backup. Use “External tools” to run me_cleaner for a full cleanup.' },
       { title: 'Backups and writing', text: 'Every write creates an automatic SHA-256 backup. Writing requires typing CONFIRM. A backup can be restored with the Restore button.' },
       { title: 'Compare and export', text: 'Compare opens a second dump and lists changed ranges. Export saves the selected region or whole image as .bin; the diff report can be downloaded as JSON.' },
+      { title: 'Converter', text: 'Converter translates BIN, Intel HEX, Motorola S-record and UF2 into each other without changing bytes. For UF2 enter the board Family ID and base address. The output is read back and compared; on mismatch it is deleted.' },
       { title: 'Safety', text: 'Dumps are read-only by default. The source is not touched without an explicit save. Always verify size and checksums after writing.' }
     ]
   }

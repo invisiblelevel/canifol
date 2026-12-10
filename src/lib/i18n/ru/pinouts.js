@@ -1,5 +1,6 @@
 import { pinoutsIcs } from './pinoutsIcs.js';
 import { pinoutsIcs2 } from './pinoutsIcs_2.js';
+import { pinoutsLampsData } from './pinoutsLamps.js';
 
 const mergedIcsData = { ...pinoutsIcs, ...pinoutsIcs2 };
 
@@ -8,7 +9,8 @@ export const pinouts = {
     connectors: 'Разъёмы',
     ics: 'Микросхемы',
     soviet: 'Советские',
-    devBoards: 'Платы'
+    devBoards: 'Платы',
+    lamps: 'Лампы'
   },
   pinouts: {
     title: 'Распиновки',
@@ -99,5 +101,6 @@ export const pinouts = {
       name: 'Raspberry Pi Pico', desc: 'Микроконтроллер RP2040 (40 пинов)',
       pins: { '1': { name: 'GP0', desc: 'GPIO 0' }, '2': { name: 'GP1', desc: 'GPIO 1' }, '3': { name: 'GND', desc: 'Земля' }, '4': { name: 'GP2', desc: 'GPIO 2' }, '5': { name: 'GP3', desc: 'GPIO 3' }, '6': { name: 'GP4', desc: 'GPIO 4' }, '7': { name: 'GP5', desc: 'GPIO 5' }, '8': { name: 'GND', desc: 'Земля' }, '9': { name: 'GP6', desc: 'GPIO 6' }, '10': { name: 'GP7', desc: 'GPIO 7' }, '11': { name: 'GP8', desc: 'GPIO 8' }, '12': { name: 'GP9', desc: 'GPIO 9' }, '13': { name: 'GND', desc: 'Земля' }, '14': { name: 'GP10', desc: 'GPIO 10' }, '15': { name: 'GP11', desc: 'GPIO 11' }, '16': { name: 'GP12', desc: 'GPIO 12' }, '17': { name: 'GP13', desc: 'GPIO 13' }, '18': { name: 'GND', desc: 'Земля' }, '19': { name: 'GP14', desc: 'GPIO 14' }, '20': { name: 'GP15', desc: 'GPIO 15' }, '21': { name: 'GP16', desc: 'GPIO 16' }, '22': { name: 'GP17', desc: 'GPIO 17' }, '23': { name: 'GND', desc: 'Земля' }, '24': { name: 'GP18', desc: 'GPIO 18' }, '25': { name: 'GP19', desc: 'GPIO 19' }, '26': { name: 'GP20', desc: 'GPIO 20' }, '27': { name: 'GP21', desc: 'GPIO 21' }, '28': { name: 'GND', desc: 'Земля' }, '29': { name: 'GP22', desc: 'GPIO 22' }, '30': { name: 'RUN', desc: 'Сброс' }, '31': { name: 'GP26', desc: 'GPIO 26 / ADC0' }, '32': { name: 'GP27', desc: 'GPIO 27 / ADC1' }, '33': { name: 'AGND', desc: 'Аналоговая земля' }, '34': { name: 'GP28', desc: 'GPIO 28 / ADC2' }, '35': { name: 'VREF', desc: 'Опорное АЦП' }, '36': { name: '3V3', desc: 'Выход 3.3В' }, '37': { name: '3V3_EN', desc: 'Включение 3.3В' }, '38': { name: 'GND', desc: 'Земля' }, '39': { name: 'VSYS', desc: 'Вход питания' }, '40': { name: 'VBUS', desc: 'Питание USB 5В' } }
     }
-  }
+  },
+  pinoutsLampsData
 };

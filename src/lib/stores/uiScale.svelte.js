@@ -4,7 +4,7 @@ function getInitialScale() {
   if (typeof window === 'undefined') return 100;
   const saved = localStorage.getItem(STORAGE_KEY);
   const num = parseInt(saved, 10);
-  if (!isNaN(num) && num >= 70 && num <= 150) return num;
+  if (!isNaN(num) && num >= 70 && num <= 200) return num;
   return 100;
 }
 
@@ -18,7 +18,7 @@ if (typeof document !== 'undefined') {
 export const uiScaleStore = {
   get current() { return currentScale; },
   set(value) {
-    if (value >= 70 && value <= 150) {
+    if (value >= 70 && value <= 200) {
       currentScale = value;
       if (typeof window !== 'undefined') {
         localStorage.setItem(STORAGE_KEY, value);

@@ -2,6 +2,7 @@ import connectorsJson from '../pinouts.json';
 import icsJson from './ics.json';
 import sovietJson from './soviet.json';
 import devBoardsJson from './devBoards.json';
+import { lampPinouts } from './lamps.js';
 
 function toArray(obj, layoutKey = null) {
   return Object.entries(obj).map(([id, value]) => {
@@ -21,5 +22,6 @@ export const pinouts = {
   connectors: connectorsJson.connectors,
   ics: toArray(icsJson),
   soviet: toArray(sovietJson),
-  devBoards: toArray(devBoardsJson)
+  devBoards: toArray(devBoardsJson),
+  lamps: lampPinouts
 };

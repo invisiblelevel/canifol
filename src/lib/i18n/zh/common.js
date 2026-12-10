@@ -13,7 +13,7 @@ export const common = {
   common: {
     comingSoon: '计算器即将推出',
     comingSoonHint: '此部分正在开发中。请切换到其他选项卡。',
-    version: '版本', language: '语言', theme: '主题',
+    version: '版本', language: '语言', theme: '主题', resize: '调整宽度',
     help: '本节帮助',
     themeDark: '深色', themeLight: '浅色',
     computed: '已计算', reset: '重置',
@@ -212,6 +212,14 @@ export const common = {
     cancel: '取消',
     helpTitle: '固件 / 转储帮助',
     dropHere: '将转储文件拖到这里',
+    converter: '转换器',
+    converterDesc: '转换会保留所有字节。支持 BIN、Intel HEX、Motorola S-record 和 UF2。UEFI/AMI BIOS 胶囊会解包为 raw payload 并给出警告；特殊厂商容器需要专用解析器。',
+    targetFormat: '目标格式',
+    baseAddress: '基地址',
+    familyId: 'Family ID (UF2)',
+    uf2Hint: '目标板 bootloader 需要对应的 Family ID，否则可能拒绝 UF2。',
+    convert: '转换',
+    converted: '已转换',
     helpSections: [
       { title: '打开转储', text: '点击“打开转储”或将文件拖入此窗口。支持 SPI NOR、NAND、eMMC、BIOS/UEFI、Intel ME、EC、GPU VBIOS 和 SPD。' },
       { title: '区域和签名', text: '左栏显示 Intel Flash Descriptor 区域和检测到的签名。点击一行即可将 Hex 视图跳到对应偏移。' },
@@ -221,6 +229,7 @@ export const common = {
       { title: 'Intel ME', text: 'ME 向导显示区域并提示变砖风险。填充 ME 只会在确认和备份后执行。可通过“外部工具”运行 me_cleaner 进行完整清理。' },
       { title: '备份与写入', text: '每次写入都会自动创建带 SHA-256 的备份。写入需要输入 CONFIRM。可以使用“恢复”按钮还原备份。' },
       { title: '比较与导出', text: '“比较”打开第二个转储并列出差异范围。“导出”将选中区域或整个镜像保存为 .bin；diff 报告可下载为 JSON。' },
+      { title: '转换器', text: '“转换器”在 BIN、Intel HEX、Motorola S-record 和 UF2 之间转换，不改变字节。UF2 需要填写目标板的 Family ID 和基地址。输出会被回读校验；不一致时自动删除。' },
       { title: '安全', text: '默认只读，未明确保存不会修改源文件。写入后务必检查大小和校验和。' }
     ]
   }

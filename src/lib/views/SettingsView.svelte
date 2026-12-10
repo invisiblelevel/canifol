@@ -134,7 +134,7 @@
       <div class="section__hint">{strings.settings.scaleHint}</div>
       <div class="scale-control">
         <input
-          type="range" min="70" max="150" step="5"
+          type="range" min="70" max="200" step="5"
           value={uiScaleStore.current}
           oninput={(e) => setScale(parseInt(e.currentTarget.value, 10))}
           class="scale-slider"
@@ -142,7 +142,7 @@
         <div class="scale-value">{uiScaleStore.current}%</div>
       </div>
       <div class="scale-presets">
-        {#each [80, 90, 100, 110, 125, 150] as preset}
+        {#each [80, 90, 100, 110, 125, 150, 175, 200] as preset}
           <button class="preset-btn" class:active={uiScaleStore.current === preset}
             onclick={() => setScale(preset)}>{preset}%</button>
         {/each}

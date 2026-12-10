@@ -7,6 +7,7 @@
 
 use serde::Serialize;
 use sha2::{Digest, Sha256};
+use std::collections::BTreeMap;
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::Path;
@@ -454,6 +455,308 @@ fn save_with_backup(
     })
 }
 
+#[derive(Serialize, Clone, Debug)]
+pub struct FirmwareConvertResult {
+    pub output: String,
+    pub source_format: String,
+    pub target_format: String,
+    pub bytes: u64,
+    pub sha256: String,
+    pub warnings: Vec<String>,
+}
+
+fn detect_format(path: &str, data: &[u8]) -> &'static str {
+    let ext = Path::new(path).extension().and_then(|s| s.to_str()).unwrap_or("").to_ascii_lowercase();
+    if matches!(ext.as_str(), "hex" | "ihex" | "ihx") || data.iter().find(|b| !b.is_ascii_whitespace()) == Some(&b':') {
+        return "hex";
+    }
+    if matches!(ext.as_str(), "srec" | "s19" | "s28" | "s37" | "mot") {
+        return "srec";
+    }
+    if data.len() >= 4 && data[0..4] == [0x55, 0x46, 0x32, 0x0A] {
+        return "uf2";
+    }
+    if ext == "uf2" {
+        return "uf2";
+    }
+    if crate::capsule::analyze_capsule_bytes(data).detected {
+        return "capsule";
+    }
+    "bin"
+}
+
+fn push_sparse(map: &mut BTreeMap<u64, u8>, addr: u64, bytes: &[u8]) {
+    for (i, b) in bytes.iter().enumerate() {
+        map.insert(addr + i as u64, *b);
+    }
+}
+
+fn sparse_to_bytes(map: &BTreeMap<u64, u8>, warnings: &mut Vec<String>) -> Vec<u8> {
+    if map.is_empty() {
+        return Vec::new();
+    }
+    let start = *map.keys().next().unwrap();
+    let end = *map.keys().last().unwrap();
+    let mut out = vec![0xFFu8; (end - start + 1) as usize];
+    let mut missing = 0usize;
+    for (addr, b) in map {
+        out[(addr - start) as usize] = *b;
+    }
+    let mut prev = start;
+    for addr in map.keys() {
+        if *addr > prev + 1 {
+            missing += (*addr - prev - 1) as usize;
+        }
+        prev = *addr;
+    }
+    if missing > 0 {
+        warnings.push(format!("В исходнике были пропуски ({} байт); они заполнены 0xFF.", missing));
+    }
+    if start > 0 {
+        warnings.push(format!("Данные начинаются с адреса 0x{:X}, а не с 0.", start));
+    }
+    out
+}
+
+fn parse_ihex(text: &str) -> Result<Vec<u8>, String> {
+    let mut map = BTreeMap::new();
+    let mut upper = 0u64;
+    for raw in text.lines() {
+        let line = raw.trim();
+        if !line.starts_with(':') { continue; }
+        let hex = &line[1..];
+        if hex.len() < 10 { continue; }
+        let bytes: Vec<u8> = (0..hex.len() / 2)
+            .filter_map(|i| u8::from_str_radix(&hex[i * 2..i * 2 + 2], 16).ok())
+            .collect();
+        if bytes.len() < 5 { continue; }
+        let len = bytes[0] as usize;
+        if bytes.len() < len + 5 { continue; }
+        let addr = ((bytes[1] as u64) << 8) | bytes[2] as u64;
+        let kind = bytes[3];
+        let data = &bytes[4..4 + len];
+        let sum = bytes.iter().fold(0u8, |a, b| a.wrapping_add(*b));
+        if sum != 0 {
+            return Err(format!("Повреждённая запись Intel HEX: {}", line));
+        }
+        match kind {
+            0x00 => push_sparse(&mut map, upper + addr, data),
+            0x02 => { if data.len() >= 2 { upper = (((data[0] as u64) << 8) | data[1] as u64) << 4; } }
+            0x04 => { if data.len() >= 2 { upper = (((data[0] as u64) << 8) | data[1] as u64) << 16; } }
+            0x01 => break,
+            _ => {}
+        }
+    }
+    if map.is_empty() { return Err("Intel HEX: нет данных".into()); }
+    let mut warnings = Vec::new();
+    Ok(sparse_to_bytes(&map, &mut warnings))
+}
+
+fn parse_srec(text: &str) -> Result<Vec<u8>, String> {
+    let mut map = BTreeMap::new();
+    for raw in text.lines() {
+        let line = raw.trim();
+        if line.len() < 4 || !line.starts_with('S') { continue; }
+        let kind = line.as_bytes()[1];
+        if !matches!(kind, b'1' | b'2' | b'3' | b'7' | b'8' | b'9') { continue; }
+        let bytes: Vec<u8> = (0..(line.len() - 2) / 2)
+            .filter_map(|i| u8::from_str_radix(&line[2 + i * 2..4 + i * 2], 16).ok())
+            .collect();
+        if bytes.is_empty() { continue; }
+        let count = bytes[0] as usize;
+        if bytes.len() < count + 1 { continue; }
+        let sum = bytes[..count + 1].iter().fold(0u8, |a, b| a.wrapping_add(*b));
+        if sum != 0xFF { return Err(format!("Повреждённая запись S-record: {}", line)); }
+        let addr_len = match kind { b'1' | b'9' => 2, b'2' | b'8' => 3, _ => 4 };
+        if bytes.len() < 1 + addr_len { continue; }
+        let mut addr = 0u64;
+        for i in 0..addr_len { addr = (addr << 8) | bytes[1 + i] as u64; }
+        let data = &bytes[1 + addr_len..count];
+        if !data.is_empty() { push_sparse(&mut map, addr, data); }
+    }
+    if map.is_empty() { return Err("S-record: нет данных".into()); }
+    let mut warnings = Vec::new();
+    Ok(sparse_to_bytes(&map, &mut warnings))
+}
+
+fn parse_uf2(data: &[u8]) -> Result<Vec<u8>, String> {
+    if data.len() % 512 != 0 { return Err("UF2: размер не кратен 512".into()); }
+    let mut map = BTreeMap::new();
+    for block in data.chunks(512) {
+        let magic1 = u32_at(block, 0).unwrap_or(0);
+        let magic1b = u32_at(block, 4).unwrap_or(0);
+        let magic2 = u32_at(block, 508).unwrap_or(0);
+        if magic1 != 0x0A32_4655 || magic1b != 0x9E5D_5157 || magic2 != 0x0AB1_6F30 { continue; }
+        let addr = u32_at(block, 12).unwrap_or(0) as u64;
+        let payload = (u32_at(block, 16).unwrap_or(0) as usize).min(476);
+        if payload == 0 || 32 + payload > block.len() { continue; }
+        push_sparse(&mut map, addr, &block[32..32 + payload]);
+    }
+    if map.is_empty() { return Err("UF2: нет валидных блоков".into()); }
+    let mut warnings = Vec::new();
+    Ok(sparse_to_bytes(&map, &mut warnings))
+}
+
+fn encode_ihex(data: &[u8], base: u64) -> String {
+    let mut out = String::new();
+    let mut upper = u64::MAX;
+    for (i, chunk) in data.chunks(16).enumerate() {
+        let addr = base + (i * 16) as u64;
+        let hi = (addr >> 16) & 0xFFFF;
+        if hi != upper {
+            upper = hi;
+            let rec = [0x02u8, 0x00, 0x00, 0x04, ((hi >> 8) & 0xFF) as u8, (hi & 0xFF) as u8];
+            let sum = rec.iter().fold(0u8, |a, b| a.wrapping_add(*b));
+            out.push_str(&format!(":02000004{:04X}{:02X}\n", hi, (!sum).wrapping_add(1)));
+        }
+        let a = (addr & 0xFFFF) as u16;
+        let mut rec = vec![chunk.len() as u8, (a >> 8) as u8, (a & 0xFF) as u8, 0x00];
+        rec.extend_from_slice(chunk);
+        let sum = rec.iter().fold(0u8, |a, b| a.wrapping_add(*b));
+        out.push(':');
+        for b in &rec { out.push_str(&format!("{:02X}", b)); }
+        out.push_str(&format!("{:02X}\n", (!sum).wrapping_add(1)));
+    }
+    out.push_str(":00000001FF\n");
+    out
+}
+
+fn encode_srec(data: &[u8], base: u64) -> String {
+    let mut out = String::new();
+    let header = b"CANIFOL.BIN";
+    let header_count = (header.len() + 3) as u8;
+    let header_sum = (header_count as u32 + header.iter().map(|b| *b as u32).sum::<u32>()) as u8;
+    out.push_str(&format!("S0{:02X}0000", header_count));
+    for b in header { out.push_str(&format!("{:02X}", b)); }
+    out.push_str(&format!("{:02X}\n", !header_sum));
+    let mut count = 0u32;
+    for (i, chunk) in data.chunks(16).enumerate() {
+        let addr = base + (i * 16) as u64;
+        let kind = if addr <= 0xFFFF { b'1' } else if addr <= 0xFF_FFFF { b'2' } else { b'3' };
+        let alen = if kind == b'1' { 2 } else if kind == b'2' { 3 } else { 4 };
+        let mut rec = vec![(chunk.len() + alen + 1) as u8];
+        for j in (0..alen).rev() { rec.push(((addr >> (j * 8)) & 0xFF) as u8); }
+        rec.extend_from_slice(chunk);
+        let sum = rec.iter().fold(0u8, |a, b| a.wrapping_add(*b));
+        out.push('S');
+        out.push(kind as char);
+        for b in &rec { out.push_str(&format!("{:02X}", b)); }
+        out.push_str(&format!("{:02X}\n", !sum));
+        count += 1;
+    }
+    if count <= 0xFFFF {
+        let hi = ((count >> 8) & 0xFF) as u8;
+        let lo = (count & 0xFF) as u8;
+        let sum = 3u8.wrapping_add(hi).wrapping_add(lo);
+        out.push_str(&format!("S503{:02X}{:02X}{:02X}\n", hi, lo, !sum));
+    }
+    out
+}
+
+fn encode_uf2(data: &[u8], base: u64, family_id: u32) -> Vec<u8> {
+    let chunk = 256usize;
+    let blocks = data.len().div_ceil(chunk).max(1);
+    let mut out = Vec::with_capacity(blocks * 512);
+    for i in 0..blocks {
+        let start = i * chunk;
+        let end = (start + chunk).min(data.len());
+        let payload = &data[start..end];
+        let mut block = [0u8; 512];
+        block[0..4].copy_from_slice(&0x0A32_4655u32.to_le_bytes());
+        block[4..8].copy_from_slice(&0x9E5D_5157u32.to_le_bytes());
+        let flags = if family_id != 0 { 0x0000_2000u32 } else { 0 };
+        block[8..12].copy_from_slice(&flags.to_le_bytes());
+        block[12..16].copy_from_slice(&((base as u32) + start as u32).to_le_bytes());
+        block[16..20].copy_from_slice(&(payload.len() as u32).to_le_bytes());
+        block[20..24].copy_from_slice(&(i as u32).to_le_bytes());
+        block[24..28].copy_from_slice(&(blocks as u32).to_le_bytes());
+        let family_or_size = if family_id != 0 { family_id } else { data.len() as u32 };
+        block[28..32].copy_from_slice(&family_or_size.to_le_bytes());
+        block[32..32 + payload.len()].copy_from_slice(payload);
+        block[508..512].copy_from_slice(&0x0AB1_6F30u32.to_le_bytes());
+        out.extend_from_slice(&block);
+    }
+    out
+}
+
+#[tauri::command]
+pub async fn convert_firmware(
+    path: String,
+    out_path: String,
+    target_format: String,
+    base_address: u64,
+    family_id: u32,
+    confirm: String,
+) -> Result<FirmwareConvertResult, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        require_confirm(&confirm)?;
+        if Path::new(&out_path) == Path::new(&path) {
+            return Err("Для конвертации выбери другой файл назначения (исходник не перезаписывается)".into());
+        }
+        let data = read_image(&path)?;
+        let source = detect_format(&path, &data).to_string();
+        let mut warnings = Vec::new();
+        let bytes = match source.as_str() {
+            "hex" => parse_ihex(&String::from_utf8_lossy(&data))?,
+            "srec" => parse_srec(&String::from_utf8_lossy(&data))?,
+            "uf2" => parse_uf2(&data)?,
+            "capsule" => {
+                let info = crate::capsule::analyze_capsule_bytes(&data);
+                if !info.detected {
+                    return Err("BIOS-капсула не распознана".into());
+                }
+                let end = info.payload_offset.checked_add(info.payload_size).ok_or("Некорректный размер капсулы")?;
+                if end > data.len() {
+                    return Err("Капсула обрезана".into());
+                }
+                warnings.push(format!("Капсула: {}; извлечён payload с 0x{:X}.", info.container_kind, info.payload_offset));
+                warnings.extend(info.warnings.iter().cloned());
+                if info.partial_bios_only {
+                    warnings.push("В капсуле найден только BIOS-регион (_FVH), а не полный образ флешки. Не шей поверх всего чипа без проверки.".into());
+                }
+                data[info.payload_offset..end].to_vec()
+            }
+            _ => data.clone(),
+        };
+        if bytes.is_empty() { return Err("Нет данных для конвертации".into()); }
+        let target = target_format.to_ascii_lowercase();
+        let out_bytes: Vec<u8> = match target.as_str() {
+            "bin" | "raw" => bytes.clone(),
+            "hex" | "ihex" => encode_ihex(&bytes, base_address).into_bytes(),
+            "srec" | "s19" => encode_srec(&bytes, base_address).into_bytes(),
+            "uf2" => encode_uf2(&bytes, base_address, family_id),
+            _ => return Err(format!("Неизвестный формат назначения: {}", target_format)),
+        };
+        if out_bytes.is_empty() { return Err("Пустой результат конвертации".into()); }
+        write_atomic(&out_path, &out_bytes)?;
+        // Verify that the target can be read back to exactly the same payload.
+        let readback = std::fs::read(&out_path).map_err(|e| format!("Проверка: {}", e))?;
+        let back = match target.as_str() {
+            "hex" | "ihex" => parse_ihex(&String::from_utf8_lossy(&readback))?,
+            "srec" | "s19" => parse_srec(&String::from_utf8_lossy(&readback))?,
+            "uf2" => parse_uf2(&readback)?,
+            _ => readback.clone(),
+        };
+        if back != bytes {
+            let _ = std::fs::remove_file(&out_path);
+            return Err("Проверка не пройдена: содержимое после конвертации не совпало. Файл удалён.".into());
+        }
+        if target == "uf2" {
+            warnings.push("UF2: для прошивки загрузчиком нужен правильный Family ID; укажи его для своей платы, иначе bootloader может отклонить файл.".into());
+        }
+        Ok(FirmwareConvertResult {
+            output: out_path,
+            source_format: source,
+            target_format: target,
+            bytes: bytes.len() as u64,
+            sha256: sha256_hex(&bytes),
+            warnings,
+        })
+    })
+    .await
+    .map_err(|e| format!("Convert task failed: {}", e))?
+}
+
 #[tauri::command]
 pub async fn create_firmware_backup(app: tauri::AppHandle, path: String) -> Result<FirmwareBackup, String> {
     tauri::async_runtime::spawn_blocking(move || {
@@ -813,5 +1116,29 @@ mod tests {
     fn rejects_short_region_table() {
         let data = vec![0u8; 16];
         assert!(intel_descriptor(&data).is_none());
+    }
+
+    #[test]
+    fn ihex_roundtrip() {
+        let data: Vec<u8> = (0..700).map(|i| (i * 7) as u8).collect();
+        let text = encode_ihex(&data, 0x1000);
+        let back = parse_ihex(&text).unwrap();
+        assert_eq!(back, data);
+    }
+
+    #[test]
+    fn srec_roundtrip() {
+        let data: Vec<u8> = (0..700).map(|i| (i * 3) as u8).collect();
+        let text = encode_srec(&data, 0x8000);
+        let back = parse_srec(&text).unwrap();
+        assert_eq!(back, data);
+    }
+
+    #[test]
+    fn uf2_roundtrip() {
+        let data: Vec<u8> = (0..700).map(|i| (i * 5) as u8).collect();
+        let raw = encode_uf2(&data, 0x1000_0000, 0xE48B_FF56);
+        let back = parse_uf2(&raw).unwrap();
+        assert_eq!(back, data);
     }
 }

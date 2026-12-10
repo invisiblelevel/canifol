@@ -62,7 +62,11 @@ jobs:
           tagName: ${{ github.ref_name }}
           releaseName: 'Canifol ${{ github.ref_name }}'
           releaseBody: |
-            **Canifol 1.8.0 - Firmware / Dumps update**
+            **Canifol 1.8.1 - Interface, converter and lamps**
+
+            **Lamps pinouts**
+            - New Lamps tab in Pinouts with All / Indicator / Amplifier filter.
+            - 22 indicator tubes and 28 amplifier tubes with a custom SVG scheme and localized pin tables.
 
             **Firmware / Dumps (NEW, beta)**
             - New full-screen firmware lab for SPI NOR, NAND, eMMC, BIOS/UEFI, Intel ME, EC, GPU VBIOS and DDR3/DDR4/DDR5 SPD dumps.
@@ -74,6 +78,8 @@ jobs:
             - Signature scan: UEFI _FVH, Intel ME $MAN/$MN2, ZIP, SquashFS, FAT, PEM certificates, AMI BIOS and Intel CPD.
             - Export a selected region or the whole image to .bin; compare two dumps and download a JSON report.
             - External tool runner for user-installed utilities (me_cleaner, ifdtool, ...) with exit code and logs.
+            - Lossless converter: BIN/RAW ↔ Intel HEX ↔ Motorola S-record ↔ UF2, read-back verified; UF2 Family ID supported.
+            - Resizable sidebar and firmware panels with persisted widths; 70-200% interface zoom.
             - Android system picker imports the dump into app cache before the same read/edit commands run.
 
             **Themes**
@@ -91,7 +97,7 @@ jobs:
             **Navigation / polish**
             - New "Firmware / Dumps" entry with NEW + BETA badges.
             - Bench Mode now shows only BETA.
-            - 45 Rust unit tests; production builds are built with `tauri build`.
+            - 51 Rust unit tests; production builds are built with `tauri build`.
 
             **Downloads:**
             - Windows: `.exe` (NSIS installer) - *attach manually*
