@@ -24,7 +24,7 @@
     } else {
       selected = await open({
         multiple: false,
-        filters: [{ name: 'BoardView', extensions: ['fz', 'cae', 'cad', 'bdv', 'asc', 'pcb', 'brd', 'tvw'] }]
+        filters: [{ name: 'BoardView', extensions: ['fz', 'cae', 'cad', 'gencad', 'bdv', 'asc', 'pcb', 'brd', 'tvw', 'bv', 'bvr', 'cst', 'gr', 'f2b', 'bv2', 'kicad_pcb', 'kicad', 'json', 'ipc', '356', 'd356'] }]
       });
     }
     if (!selected) return;

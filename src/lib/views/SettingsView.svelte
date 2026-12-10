@@ -119,13 +119,13 @@
     <div class="section">
       <div class="section__title">{strings.settings.themeTitle}</div>
       <div class="section__hint">{strings.settings.themeHint}</div>
-      <div class="theme-switcher">
-        <button class="theme-btn" class:active={theme === 'dark'} onclick={() => setTheme('dark')}>
-          {strings.settings.themeDark}
-        </button>
-        <button class="theme-btn" class:active={theme === 'light'} onclick={() => setTheme('light')}>
-          {strings.settings.themeLight}
-        </button>
+      <div class="theme-grid">
+        {#each themeStore.themes as t (t.id)}
+          <button class="theme-btn theme-btn--card" class:active={theme === t.id} onclick={() => setTheme(t.id)}>
+            <span class="theme-swatch theme-swatch--{t.id}"></span>
+            <span>{strings.settings[t.labelKey] || t.id}</span>
+          </button>
+        {/each}
       </div>
     </div>
 
@@ -229,6 +229,14 @@
   .section__hint { font-size: var(--font-size-sm); color: var(--text-muted); line-height: 1.5; }
 
   .theme-switcher { display: flex; gap: var(--space-2); }
+  .theme-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-2); }
+  .theme-btn--card { display: flex; align-items: center; gap: var(--space-2); text-align: left; }
+  .theme-swatch { width: 22px; height: 22px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.2); flex-shrink: 0; }
+  .theme-swatch--amber { background: linear-gradient(135deg, #1c1b1a 50%, #f5b83d 50%); }
+  .theme-swatch--graphite { background: linear-gradient(135deg, #14171c 50%, #7dd3fc 50%); }
+  .theme-swatch--ocean { background: linear-gradient(135deg, #0a1220 50%, #38bdf8 50%); }
+  .theme-swatch--forest { background: linear-gradient(135deg, #0f1713 50%, #4ade80 50%); }
+  .theme-swatch--light { background: linear-gradient(135deg, #faf8f5 50%, #d97706 50%); }
   .theme-btn {
     flex: 1;
     padding: 10px 16px;

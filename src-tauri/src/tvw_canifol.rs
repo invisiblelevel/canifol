@@ -96,6 +96,10 @@ impl TvwParser {
             components: comps,
             pads: Vec::new(),
             routes: Vec::new(),
+            layers: Vec::new(),
+            tracks: Vec::new(),
+            vias: Vec::new(),
+            polygons: Vec::new(),
         };
         crate::boardview::ensure_outline(&mut board);
         Ok(board)
@@ -1013,6 +1017,10 @@ impl TvwParser {
             components: board_components,
             pads: Vec::new(),
             routes: Vec::new(),
+            layers: Vec::new(),
+            tracks: Vec::new(),
+            vias: Vec::new(),
+            polygons: Vec::new(),
         };
         crate::boardview::ensure_outline(&mut board);
         Ok(board)

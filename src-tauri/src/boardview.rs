@@ -20,6 +20,52 @@ pub struct BoardPin {
 }
 
 #[derive(Serialize, Clone, Debug)]
+pub struct BoardPoint {
+    pub x: f64,
+    pub y: f64,
+}
+
+#[derive(Serialize, Clone, Debug)]
+pub struct BoardLayer {
+    pub id: String,
+    pub name: String,
+    /// top / bottom / both
+    pub side: String,
+    /// copper / silkscreen / board / other
+    pub kind: String,
+}
+
+#[derive(Serialize, Clone, Debug)]
+pub struct BoardTrack {
+    pub x1: f64,
+    pub y1: f64,
+    pub x2: f64,
+    pub y2: f64,
+    pub width: f64,
+    pub layer: String,
+    pub net: String,
+}
+
+#[derive(Serialize, Clone, Debug)]
+pub struct BoardVia {
+    pub x: f64,
+    pub y: f64,
+    pub radius: f64,
+    pub drill: f64,
+    pub layer_from: String,
+    pub layer_to: String,
+    pub net: String,
+}
+
+#[derive(Serialize, Clone, Debug)]
+pub struct BoardPolygon {
+    pub points: Vec<BoardPoint>,
+    pub layer: String,
+    pub net: String,
+    pub filled: bool,
+}
+
+#[derive(Serialize, Clone, Debug)]
 pub struct BoardData {
     pub format: String,
     pub pins: Vec<BoardPin>,
@@ -28,6 +74,28 @@ pub struct BoardData {
     pub components: Vec<GenCadComponent>,
     pub pads: Vec<GenCadPad>,
     pub routes: Vec<GenCadRoute>,
+    pub layers: Vec<BoardLayer>,
+    pub tracks: Vec<BoardTrack>,
+    pub vias: Vec<BoardVia>,
+    pub polygons: Vec<BoardPolygon>,
+}
+
+impl BoardData {
+    pub fn empty(format: &str) -> Self {
+        BoardData {
+            format: format.to_string(),
+            pins: Vec::new(),
+            lines: Vec::new(),
+            arcs: Vec::new(),
+            components: Vec::new(),
+            pads: Vec::new(),
+            routes: Vec::new(),
+            layers: Vec::new(),
+            tracks: Vec::new(),
+            vias: Vec::new(),
+            polygons: Vec::new(),
+        }
+    }
 }
 
 // ==========================================================================
@@ -184,6 +252,71 @@ pub(crate) fn ensure_outline(board: &mut BoardData) {
         return;
     }
     board.lines = rect_lines(&b, FALLBACK_OUTLINE_MARGIN_MM, "BOARD");
+}
+
+fn layer_side_kind(name: &str) -> (&'static str, &'static str) {
+    let n = name.to_ascii_uppercase();
+    let side = if n.contains("BOTTOM") || n == "BOT" || n.starts_with("B.") {
+        "bottom"
+    } else if n.contains("TOP") || n.starts_with("F.") || n == "F" {
+        "top"
+    } else {
+        "both"
+    };
+    let kind = if n.contains("BOARD") || n.contains("OUTLINE") || n.contains("EDGE") {
+        "board"
+    } else if n.contains("SILK") || n.contains("COMPONENT") || n.contains("ASSEMBLY") {
+        "silkscreen"
+    } else if n.contains("CU") || n.contains("COPPER") || n.contains("LAYER") || n.contains("TOP") || n.contains("BOT") {
+        "copper"
+    } else {
+        "other"
+    };
+    (side, kind)
+}
+
+/// Builds the layer list and normalises legacy routes into tracks. Every format
+/// goes through this, so the frontend can rely on `layers`/`tracks` existing even
+/// when the file only had a bare pin list.
+pub(crate) fn finalize_board(mut board: BoardData) -> BoardData {
+    ensure_outline(&mut board);
+
+    let mut seen = std::collections::BTreeSet::new();
+    let mut add_layer = |name: &str, out: &mut Vec<BoardLayer>| {
+        let name = name.trim();
+        if name.is_empty() || !seen.insert(name.to_ascii_uppercase()) {
+            return;
+        }
+        let (side, kind) = layer_side_kind(name);
+        out.push(BoardLayer { id: name.to_string(), name: name.to_string(), side: side.into(), kind: kind.into() });
+    };
+
+    for l in &board.lines {
+        add_layer(&l.layer, &mut board.layers);
+    }
+    for a in &board.arcs {
+        add_layer(&a.layer, &mut board.layers);
+    }
+    for p in &board.pads {
+        add_layer(&p.layer, &mut board.layers);
+    }
+    for r in &board.routes {
+        add_layer(&r.layer, &mut board.layers);
+    }
+    for t in &board.tracks {
+        add_layer(&t.layer, &mut board.layers);
+    }
+    for p in &board.polygons {
+        add_layer(&p.layer, &mut board.layers);
+    }
+    for c in &board.components {
+        add_layer(&c.layer, &mut board.layers);
+    }
+    if board.layers.is_empty() {
+        add_layer("TOP", &mut board.layers);
+    }
+
+    board
 }
 
 /// Разбивает дугу (центр + начало + конец) на отрезки.
@@ -553,7 +686,19 @@ fn parse_fz_content(content: &[u8], description: &[u8]) -> Result<BoardData, Str
     }
 
     let mut board =
-        BoardData { format: "fz".to_string(), pins, lines, arcs: vec![], components, pads: vec![], routes };
+        BoardData {
+            format: "fz".to_string(),
+            pins,
+            lines,
+            arcs: vec![],
+            components,
+            pads: vec![],
+            routes,
+            layers: Vec::new(),
+            tracks: Vec::new(),
+            vias: Vec::new(),
+            polygons: Vec::new(),
+        };
     ensure_outline(&mut board);
     Ok(board)
 }
@@ -586,6 +731,32 @@ fn outline_is_sane(outline: &[(f64, f64)], pins: &[BoardPin]) -> bool {
 }
 
 fn parse_fz_bytes(bytes: &[u8]) -> Result<BoardData, String> {
+    // Many ASUS/ASRock `.fz` and `.cad` files are a 4-byte decompressed size
+    // followed by a zlib stream. The old path only knew the proprietary
+    // pcbrepair container, so those files ended in a generic parser panic.
+    if bytes.len() >= 8 && bytes[4] == 0x78 && matches!(bytes[5], 0x9c | 0xda | 0x01) {
+        use flate2::read::ZlibDecoder;
+        use std::io::Read;
+        let mut decoder = ZlibDecoder::new(&bytes[4..]);
+        let mut out = Vec::new();
+        if decoder.read_to_end(&mut out).is_ok() {
+            if let Ok(board) = parse_fz_content(&out, b"") {
+                return Ok(board);
+            }
+        }
+    }
+    // A few exporters omit the 4-byte length prefix.
+    if bytes.len() >= 4 && bytes[0] == 0x78 && matches!(bytes[1], 0x9c | 0xda | 0x01) {
+        use flate2::read::ZlibDecoder;
+        use std::io::Read;
+        let mut decoder = ZlibDecoder::new(bytes);
+        let mut out = Vec::new();
+        if decoder.read_to_end(&mut out).is_ok() {
+            if let Ok(board) = parse_fz_content(&out, b"") {
+                return Ok(board);
+            }
+        }
+    }
     match DecodedPcbRepairFile::new(Cursor::new(bytes)) {
         Ok(decoded) => parse_fz_content(&decoded.content, &decoded.description),
         // Some tools save FZ as plain text; the decoder rejects those, but the
@@ -614,6 +785,10 @@ fn parse_cad(text: &str) -> Result<BoardData, String> {
         components: gencad.components,
         pads: gencad.pads,
         routes: gencad.routes,
+        layers: Vec::new(),
+        tracks: Vec::new(),
+        vias: Vec::new(),
+        polygons: Vec::new(),
     })
 }
 
@@ -778,7 +953,19 @@ fn parse_apple_brd_text(text: &str) -> Result<BoardData, String> {
         Vec::new()
     };
     let mut board =
-        BoardData { format: "apple_brd".to_string(), pins, lines, arcs: vec![], components, pads: vec![], routes: vec![] };
+        BoardData {
+            format: "apple_brd".to_string(),
+            pins,
+            lines,
+            arcs: vec![],
+            components,
+            pads: vec![],
+            routes: vec![],
+            layers: Vec::new(),
+            tracks: Vec::new(),
+            vias: Vec::new(),
+            polygons: Vec::new(),
+        };
     ensure_outline(&mut board);
     Ok(board)
 }
@@ -911,7 +1098,19 @@ fn parse_brd2_text(content: &str) -> Result<BoardData, String> {
         Vec::new()
     };
     let mut board =
-        BoardData { format: "brd2".to_string(), pins, lines, arcs: vec![], components, pads: vec![], routes: vec![] };
+        BoardData {
+            format: "brd2".to_string(),
+            pins,
+            lines,
+            arcs: vec![],
+            components,
+            pads: vec![],
+            routes: vec![],
+            layers: Vec::new(),
+            tracks: Vec::new(),
+            vias: Vec::new(),
+            polygons: Vec::new(),
+        };
     ensure_outline(&mut board);
     Ok(board)
 }
@@ -1007,7 +1206,19 @@ fn parse_bdv_from_content(content: &str) -> Result<BoardData, String> {
         .collect();
 
     let mut board =
-        BoardData { format: "bdv".to_string(), pins, lines: vec![], arcs: vec![], components, pads: vec![], routes: vec![] };
+        BoardData {
+            format: "bdv".to_string(),
+            pins,
+            lines: vec![],
+            arcs: vec![],
+            components,
+            pads: vec![],
+            routes: vec![],
+            layers: Vec::new(),
+            tracks: Vec::new(),
+            vias: Vec::new(),
+            polygons: Vec::new(),
+        };
     ensure_outline(&mut board);
     Ok(board)
 }
@@ -1326,7 +1537,19 @@ fn parse_xzz_bytes(file_data: &[u8]) -> Result<BoardData, String> {
     }
 
     let mut board =
-        BoardData { format: "pcb".to_string(), pins, lines, arcs: vec![], components, pads: vec![], routes: vec![] };
+        BoardData {
+            format: "pcb".to_string(),
+            pins,
+            lines,
+            arcs: vec![],
+            components,
+            pads: vec![],
+            routes: vec![],
+            layers: Vec::new(),
+            tracks: Vec::new(),
+            vias: Vec::new(),
+            polygons: Vec::new(),
+        };
     ensure_outline(&mut board);
     Ok(board)
 }
@@ -1338,6 +1561,13 @@ fn parse_xzz_bytes(file_data: &[u8]) -> Result<BoardData, String> {
 enum Kind {
     Bdv,
     Cad,
+    OpenCad,
+    TestLink,
+    Bv2,
+    Kicad,
+    Eagle,
+    EasyEda,
+    Ipc356,
     Xzz,
     AppleBrd,
     Brd2,
@@ -1348,9 +1578,16 @@ enum Kind {
 /// Так переименованные файлы и .brd двух разных форматов открываются правильно,
 /// а на Android (где расширения может не быть) работает тот же код.
 fn detect_kind(raw: &[u8], ext: &str) -> Option<Kind> {
-    let head = &raw[..raw.len().min(4096)];
+    let head = &raw[..raw.len().min(8192)];
     if raw.starts_with(BDV_SIGNATURE) || contains_bytes(head, b"<<format.asc>>") || contains_bytes(head, b"<<pins.asc>>") {
         return Some(Kind::Bdv);
+    }
+    if raw.len() >= 8 && raw[4] == 0x78 && matches!(raw[5], 0x9c | 0xda | 0x01) {
+        // FZ-zlib stream (also used by some `.cad` files).
+        return Some(Kind::Fz);
+    }
+    if raw.len() >= 4 && raw[0] == 0x78 && matches!(raw[1], 0x9c | 0xda | 0x01) {
+        return Some(Kind::Fz);
     }
     if raw.starts_with(b"$HEADER") || contains_bytes(head, b"GENCAD") {
         return Some(Kind::Cad);
@@ -1361,14 +1598,43 @@ fn detect_kind(raw: &[u8], ext: &str) -> Option<Kind> {
     if raw.starts_with(APPLE_BRD_MAGIC) {
         return Some(Kind::AppleBrd);
     }
+    let text_head = String::from_utf8_lossy(head);
+    if crate::board_formats::looks_like_bv2(&text_head) {
+        return Some(Kind::Bv2);
+    }
+    if crate::board_formats::looks_like_kicad(&text_head) {
+        return Some(Kind::Kicad);
+    }
+    if crate::board_formats::looks_like_eagle(&text_head) {
+        return Some(Kind::Eagle);
+    }
+    if crate::board_formats::looks_like_easyeda(&text_head) {
+        return Some(Kind::EasyEda);
+    }
+    if crate::board_formats::looks_like_ipc356(&text_head) {
+        return Some(Kind::Ipc356);
+    }
+    if crate::board_formats::looks_like_openboardview_cad(&text_head) {
+        return Some(Kind::OpenCad);
+    }
     if contains_bytes(&raw[..raw.len().min(1 << 20)], b"BRDOUT:") && contains_bytes(raw, b"NETS:") {
         return Some(Kind::Brd2);
+    }
+    if crate::board_formats::looks_like_testlink(&text_head) {
+        return Some(Kind::TestLink);
     }
     match ext {
         "fz" | "cae" => Some(Kind::Fz),
         "cad" => Some(Kind::Cad),
+        "gencad" => Some(Kind::Cad),
         "bdv" | "asc" => Some(Kind::Bdv),
         "pcb" => Some(Kind::Xzz),
+        "bv" | "bvr" | "cst" | "gr" | "f2b" => Some(Kind::TestLink),
+        "bv2" => Some(Kind::Bv2),
+        "kicad_pcb" | "kicad" => Some(Kind::Kicad),
+        "json" => Some(Kind::EasyEda),
+        "ipc" | "356" | "d356" | "ipc356" => Some(Kind::Ipc356),
+        "brd" => Some(Kind::TestLink),
         _ => None,
     }
 }
@@ -1381,9 +1647,9 @@ fn parse_boardview_bytes(raw: &[u8], ext: &str) -> Result<BoardData, String> {
     }
     let ext = ext.to_lowercase();
 
-    if ext == "tvw" || TvwCanifolParser::is_binary(raw) {
+    if ext != "fz" && ext != "cae" && (ext == "tvw" || TvwCanifolParser::is_binary(raw)) {
         match TvwCanifolParser::parse(raw) {
-            Ok(board_data) => return Ok(board_data),
+            Ok(board_data) => return Ok(finalize_board(board_data)),
             Err(e) => eprintln!("[TVW] failed: {}", e),
         }
     }
@@ -1397,12 +1663,19 @@ fn parse_boardview_bytes(raw: &[u8], ext: &str) -> Result<BoardData, String> {
     let result = match kind {
         Kind::Fz => parse_fz_bytes(raw),
         Kind::Cad => parse_cad(&String::from_utf8_lossy(raw)),
+        Kind::OpenCad => crate::board_formats::parse_openboardview_cad(&String::from_utf8_lossy(raw)),
+        Kind::TestLink => crate::board_formats::parse_testlink(&String::from_utf8_lossy(raw), &ext),
+        Kind::Bv2 => crate::board_formats::parse_bv2(&String::from_utf8_lossy(raw)),
+        Kind::Kicad => crate::board_formats::parse_kicad(&String::from_utf8_lossy(raw)),
+        Kind::Eagle => crate::board_formats::parse_eagle(&String::from_utf8_lossy(raw)),
+        Kind::EasyEda => crate::board_formats::parse_easyeda(&String::from_utf8_lossy(raw)),
+        Kind::Ipc356 => crate::board_formats::parse_ipc356(&String::from_utf8_lossy(raw)),
         Kind::Bdv => parse_bdv_from_content(&decode_bdv(raw)),
         Kind::Xzz => parse_xzz_bytes(raw),
         Kind::AppleBrd => parse_apple_brd_bytes(raw),
         Kind::Brd2 => parse_brd2_text(&String::from_utf8_lossy(raw)),
     };
-    result.map_err(|e| format!("[{:?}] {}", kind, e))
+    result.map(finalize_board).map_err(|e| format!("[{:?}] {}", kind, e))
 }
 
 /// Обёртка: любая паника в парсере превращается в ошибку, а не роняет приложение.
@@ -1618,6 +1891,20 @@ S!BAD!C5!3!3!oops!4000!!8!
         assert_eq!(m[&1], "GND");
         assert_eq!(m[&2], "VCC_3V3");
         assert!(parse_xzz_net_block(&data, 0).is_none());
+    }
+
+    #[test]
+    fn fz_zlib_stream_is_supported() {
+        use flate2::write::ZlibEncoder;
+        use flate2::Compression;
+        use std::io::Write;
+        let mut encoder = ZlibEncoder::new(Vec::new(), Compression::default());
+        encoder.write_all(FZ_SAMPLE.as_bytes()).unwrap();
+        let compressed = encoder.finish().unwrap();
+        let mut raw = vec![0u8, 0, 0, 0];
+        raw.extend_from_slice(&compressed);
+        let b = parse_fz_bytes(&raw).unwrap();
+        assert_eq!(b.pins.len(), 4);
     }
 
     #[test]

@@ -4,19 +4,19 @@
 
 <h1>Canifol</h1>
 
-<p><strong>Cross-platform electronics repair toolkit — calculators, datasheets, pinouts, SMD database, BoardView, sketch pad, RSS, Bench Mode (beta) and a 10+ GB Knowledge Base.</strong></p>
+<p><strong>Cross-platform electronics repair toolkit — calculators, datasheets, pinouts, SMD database, BoardView, firmware/dump lab, sketch pad, RSS, Bench Mode (beta) and a 10+ GB Knowledge Base.</strong></p>
 
 <p><em>Кросс-платформенный инструмент ремонтника — калькуляторы, даташиты, распиновки, SMD-база, BoardView, набросок схем, RSS, Макетный режим (бета) и База знаний на 10+ ГБ.</em></p>
 
 <p><em>跨平台电子维修工具包 — 计算器、数据表、引脚图、SMD 数据库、BoardView、草图板、RSS、实验电路板（测试版）和 10+ GB 知识库。</em></p>
 
 <p>
-  <a href="https://github.com/invisiblelevel/canifol/releases"><img src="https://img.shields.io/badge/version-1.7.1-blue.svg" alt="Version 1.7.1" /></a>
+  <a href="https://github.com/invisiblelevel/canifol/releases"><img src="https://img.shields.io/badge/version-1.8.0-blue.svg" alt="Version 1.8.0" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Android%20%7C%20Linux-0078D6.svg" alt="Windows, Android, Linux" />
   <a href="https://tauri.app/"><img src="https://img.shields.io/badge/tauri-2-24C8DB.svg" alt="Tauri 2" /></a>
   <a href="https://svelte.dev/"><img src="https://img.shields.io/badge/svelte-5-FF3E00.svg" alt="Svelte 5" /></a>
-  <img src="https://img.shields.io/badge/rust%20tests-33%20passing-brightgreen.svg" alt="33 Rust tests" />
+  <img src="https://img.shields.io/badge/rust%20tests-45%20passing-brightgreen.svg" alt="45 Rust tests" />
 </p>
 
 <p>
@@ -44,11 +44,22 @@
 
 ## English
 
-Canifol is a free toolkit for electronics repair technicians. It combines component calculators, datasheet search, pinouts, an SMD code database, a full-featured **BoardView**, a **sketch pad** for drawing schematics, a **Bench Mode** circuit sandbox (beta), an **RSS feed** with repair videos, and a **Knowledge Base** — all inside one app. After the first launch it works fully offline.
+Canifol is a free toolkit for electronics repair technicians. It combines component calculators, datasheet search, pinouts, an SMD code database, a full-featured **BoardView**, a **firmware/dump lab** for SPI/NAND/eMMC/BIOS images, a **sketch pad** for drawing schematics, a **Bench Mode** circuit sandbox (beta), an **RSS feed** with repair videos, and a **Knowledge Base** — all inside one app. After the first launch it works fully offline.
 
 **Available on Windows, Android and Linux.** The desktop build ships as a standard Windows installer (`.exe`), the mobile build as a standalone Android APK (`.apk`), and the Linux build as `.deb`, `.rpm` and `.AppImage` (auto-built via GitHub Actions). All files are attached to every release.
 
-### What's new in 1.7.1
+### What's new in 1.8.0
+
+- **Firmware / Dumps mode (NEW, beta)** — a new full-screen workstation for SPI NOR, NAND, eMMC, BIOS/UEFI, Intel ME, EC, GPU VBIOS and DDR3/DDR4/DDR5 SPD dumps. Read-only until you explicitly enable editing; every write needs `CONFIRM` and creates an automatic timestamped backup with SHA-256.
+- **Safe editing and operations** — click a hex byte to edit it, fill a region with `0xFF`/`0x00`, replace from a donor file, swap 16/32-bit words, pad/trim, and restore from backups. Intel ME wizard warns about brick risk and supports explicit ME fill operations. External tools such as `me_cleaner`/`ifdtool` can be launched with arguments and logs.
+- **Intel descriptor map** — automatic IFD detection, Descriptor / BIOS / ME / GbE / PDR / DevExp / EC regions with offsets, sizes and fill percentage. Click a region to jump straight to it in the hex viewer.
+- **Hex viewer and signatures** — virtual 4 KB pages, address jump, byte/text search, highlighted hits, and signature scanning for UEFI `_FVH`, Intel ME `$MAN`/`$MN2`, ZIP, SquashFS, FAT, PEM certificates and AMI BIOS markers.
+- **Safe export and diff** — export a selected region or the whole dump to `.bin`, compare two dumps block-by-block, inspect changed ranges, jump to a difference and download a JSON report.
+- **Dump summary** — image type, typical flash size, SHA-256, CRC32 and warnings (size mismatch, Intel ME present, etc.).
+- **Theme chooser** — Amber, Graphite, Ocean, Forest and Light themes in Settings; the top-bar button still switches quickly between the selected dark theme and Light.
+- **BoardView fixes** — FZ-zlib support, net highlighting from Nails for `.brd`, a high-contrast yellow net focus with dimmed background, dashed ratsnest for dumps without net-tagged copper, component labels built from pins when the format omits component records, and a faster cursor/pin hit-test path.
+
+### Bench and parts from 1.7.1
 
 - **More real bench parts** — inductor, fuse, transformer, potentiometer, SPST switch, relay and triac — all with live simulation, not placeholders. The fuse blows and can be reset; the triac latches from its gate and resets on power-off; relay contacts follow the coil; the potentiometer is a real three-terminal divider; the transformer preserves isolation and applies a turns ratio.
 - **Power button moved to the PSU** — the main power switch now sits on the laboratory PSU panel, where it belongs, and the top toolbar is less cluttered.
@@ -76,7 +87,7 @@ Canifol is a free toolkit for electronics repair technicians. It combines compon
 - **BoardView parser fixes** — GenCAD units (`UNITS USER/MM/INCH/MIL`) are converted to mm, pads keep their real positions, plain-text FZ is supported, Apple BRD/BRD2 outlines are sanity-checked, TVW parsing is faster and ASCII TVW components get real bounds, XZZ is hardened against malformed files.
 - **Datasheet improvements** — offline favorites are found again, PDFs can be saved to any folder (Desktop, Downloads, USB), binary PDF transfer is much faster, LCSC reports real API errors and resolves datasheet URLs in parallel.
 - **UI and Sketch fixes** — no more results-list crashes or HTML injection in Knowledge Base highlighting, PDF previews release memory, theme/language stay in sync, EN/ZH pinouts no longer truncate, units (mΩ, mH) are correct, and Sketch gets working Delete, Android taps, drag-undo, storage handling and file saving.
-- **Release stability** — 33 Rust unit tests, parser panics no longer abort the app, and BoardView files are size-limited.
+- **Release stability** — 45 Rust unit tests, parser panics no longer abort the app, and BoardView files are size-limited.
 
 ### Features
 
@@ -89,13 +100,14 @@ Canifol is a free toolkit for electronics repair technicians. It combines compon
 - **Pinouts** — connectors, imported ICs, Soviet microchips, and development boards (Arduino Mega 2560, Raspberry Pi Pico, MCP2515, MCP23017, ESP32-CAM, NRF24L01+ and more).
 - **SMD Code Search** — database of 270,974 components. Search by the code printed on the package, with prefix lookup.
 - **Favorites** — save SMD codes, pinouts, and datasheets. Offline PDF support.
-- **BoardView** — open `.fz`, `.cae`, `.cad`, `.bdv`, `.asc`, `.pcb`, `.tvw` and `.brd`, highlight nets, search components, toggle TOP / BOTTOM / Both layers, three color themes (Canifol, OpenBoardView, Light).
+- **BoardView** — open `.fz`, `.cae`, `.cad`, `.bdv`, `.asc`, `.pcb`, `.tvw`, `.brd`, `.bv`, `.bvr`, `.cst`, `.gr`, `.f2b`, `.kicad_pcb`, `.json` and IPC-D-356, highlight nets, search components, toggle TOP / BOTTOM / Both layers, per-layer visibility and three color themes (Canifol, OpenBoardView, Light).
+- **Firmware / Dumps (beta)** — SPI/NAND/eMMC/BIOS/ME/GPU/SPD dump analysis with Intel regions, hex viewer, signature scan, region export, binary diff, byte editing, fill/replace/swap/pad operations, ME wizard, backups and external tool runner.
 - **Sketch pad** — draw schematics with pencil/wire/point/text, stamp components, load a PCB photo as background, pan/zoom/pinch, export to PNG.
 - **Bench Mode (Beta)** — breadboard simulation with PSU, `UT33A+` multimeter, draggable probes, parameterized transistors, behavioral IC simulation, and working inductors, fuses, transformers, potentiometers, switches, relays and triacs.
 - **RSS feed** — YouTube videos (RU/EN) and Bilibili videos (ZH) from repair channels. Native fullscreen on Android, iframe on desktop.
 - **Knowledge Base** — 6,000+ schematics and BoardViews (10+ GB) for laptops, GPUs and consoles. Synced from Google Drive with MEGA fallback, smart search (by model, category and file name), built-in PDF and BoardView viewers. Download the whole base for offline use with progress, speed and ETA.
 - **Localization** — English, Russian and Chinese, with automatic system language detection.
-- **Settings** — interface zoom (70–150%), light/dark theme, unified cache size and cleanup, offline favorites cleanup, RSS cache cleanup, local database size and cleanup.
+- **Settings** — interface zoom (70–150%), five color themes (Amber, Graphite, Ocean, Forest, Light), unified cache size and cleanup, offline favorites cleanup, RSS cache cleanup, local database size and cleanup.
 
 ### Tech stack
 
@@ -105,8 +117,8 @@ Tauri 2 · Svelte 5 (runes) · Rust · Vite · `svelte-pdf-view` · `pcbrepair` 
 
 | Platform | File | How |
 | --- | --- | --- |
-| **Windows** | `Canifol_1.7.1_x64-setup.exe` | Download from [Releases](https://github.com/invisiblelevel/canifol/releases) and run the installer. |
-| **Android** | `Canifol v1.7.1.apk` | Download the APK, allow installation from unknown sources, install. |
+| **Windows** | `Canifol_1.8.0_x64-setup.exe` | Download from [Releases](https://github.com/invisiblelevel/canifol/releases) and run the installer. |
+| **Android** | `Canifol v1.8.0.apk` | Download the APK, allow installation from unknown sources, install. |
 | **Linux** | `.deb`, `.rpm`, `.AppImage` | Download from Releases. For AppImage: `chmod +x` and run. |
 
 ### Build from source
@@ -131,16 +143,20 @@ npm run tauri android build -- --apk --debug   # debug APK
 
 ## Русский
 
-Canifol — бесплатный инструмент для ремонтников электроники. Калькуляторы компонентов, поиск даташитов, распиновки, база SMD-кодов, полноценный **BoardView**, **набросок схем**, **Макетный режим (бета)**, **RSS-лента** с видео по ремонту и **База знаний** — всё в одном приложении. После первого запуска работает полностью офлайн.
+Canifol — бесплатный инструмент для ремонтников электроники. Калькуляторы компонентов, поиск даташитов, распиновки, база SMD-кодов, полноценный **BoardView**, **лаборатория прошивок и дампов** (SPI/NAND/eMMC/BIOS), **набросок схем**, **Макетный режим (бета)**, **RSS-лента** с видео по ремонту и **База знаний** — всё в одном приложении. После первого запуска работает полностью офлайн.
 
 **Доступно на Windows, Android и Linux.** Десктопная версия поставляется как обычный установщик (`.exe`), мобильная — как отдельный APK (`.apk`), Linux — как `.deb`, `.rpm` и `.AppImage` (автосборка через GitHub Actions). Все файлы прикрепляются к каждому релизу.
 
-### Что нового в 1.7.1
+### Что нового в 1.8.0
 
-- **Больше реальных деталей** — катушка индуктивности, предохранитель, трансформатор, переменный резистор, выключатель, реле и симистор — всё с живой симуляцией, а не заглушки. Предохранитель перегорает и сбрасывается; симистор открывается по управляющему электроду и сбрасывается при снятии питания; контакты реле следуют за катушкой; переменный резистор работает как настоящий трёхвыводной делитель; трансформатор сохраняет развязку и применяет коэффициент.
-- **Кнопка питания переехала на БП** — главный выключатель теперь на панели лабораторного БП, где ему и место; верхняя панель стала чище.
-- **Четыре новых пресета** — предохранитель, реле + светодиод, трансформатор + светодиод и симисторная коммутация нагрузки, плюс прежние примеры 555/7805/TL494/74HC00/МК.
-- **Мелкие исправления и полировка** — корректное состояние предохранителей/симисторов, подписи номиналов, RU/EN/ZH для всех новых деталей, компактная палитра «Детали / Инспектор» без скроллбара и реалистичная отрисовка всех компонентов на плате.
+- **Режим «Прошивки / Дампы» (NEW, beta)** — отдельный полноэкранный режим для SPI NOR, NAND, eMMC, BIOS/UEFI, Intel ME, EC, GPU VBIOS и SPD DDR3/DDR4/DDR5. Read-only до явного включения правки; каждая запись требует `CONFIRM` и автоматически создаёт бэкап с SHA-256.
+- **Безопасная правка и операции** — правка байтов в hex-просмотре, заливка `0xFF`/`0x00`, замена региона из донора, byte-swap 16/32, pad/trim и восстановление из бэкапа. Мастер Intel ME предупреждает о риске и умеет явно заливать регион ME. Внешние утилиты (`me_cleaner`, `ifdtool`) запускаются с аргументами и логом.
+- **Карта регионов Intel** — автоопределение IFD и регионов Descriptor / BIOS / ME / GbE / PDR / DevExp / EC, смещения, размеры и заполнение. Клик по региону перекидывает hex-просмотр.
+- **Hex-просмотр и сигнатуры** — страницы по 4 КБ, переход по адресу, поиск байтов/строк, подсветка находок и поиск сигнатур UEFI `_FVH`, Intel ME `$MAN`/`$MN2`, ZIP, SquashFS, FAT, PEM и AMI BIOS.
+- **Безопасный экспорт и diff** — экспорт региона или всего дампа в `.bin`, сравнение двух дампов по блокам, список изменённых диапазонов, переход к отличию и JSON-отчёт.
+- **Сводка дампа** — тип образа, типовой размер флешки, SHA-256, CRC32 и предупреждения.
+- **Выбор темы** — Янтарь, Графит, Океан, Лес и Светлая в настройках; верхняя кнопка быстро переключает выбранную тёмную тему и светлую.
+- **Исправления BoardView** — FZ-zlib, net из Nails для `.brd`, жёлтая подсветка цепи с затемнением фона, пунктирный ratsnest для дампов без медных дорожек, подписи компонентов из пинов и ускоренный hit-test.
 
 #### Макетный режим из 1.7.0
 
@@ -163,7 +179,7 @@ Canifol — бесплатный инструмент для ремонтник�
 - **Исправления парсеров BoardView** — GenCAD переводит единицы (`UNITS USER/MM/INCH/MIL`) в миллиметры, пады получают реальные координаты, поддерживается plain-text FZ, контуры Apple BRD/BRD2 проверяются на адекватность, TVW разбирается быстрее и строит границы ASCII-компонентов, XZZ защищён от битых файлов.
 - **Улучшения даташитов** — офлайн-избранное снова находится, PDF сохраняется в любую папку (Рабочий стол, Загрузки, USB), бинарная передача PDF стала быстрее, LCSC показывает реальные ошибки API и параллельно получает ссылки.
 - **Интерфейс и Набросок** — устранены падения списка результатов и HTML-инъекция в подсветке Базы, PDF-просмотр освобождает память, тема и язык синхронизированы, распиновки EN/ZH больше не обрезаются, единицы (мОм, мГн) корректны; в Наброске работают Del, тапы на Android, Undo перетаскивания, сохранение файлов и обработка заполненного хранилища.
-- **Стабильность релиза** — 33 юнит-теста, паника парсера больше не роняет приложение, файлы BoardView ограничены по размеру.
+- **Стабильность релиза** — 45 юнит-тестов, паника парсера больше не роняет приложение, файлы BoardView ограничены по размеру.
 
 ### Что умеет
 
@@ -176,13 +192,14 @@ Canifol — бесплатный инструмент для ремонтник�
 - **Распиновки** — разъёмы, импортные микросхемы, советские микросхемы и платы разработчика (Arduino Mega 2560, Raspberry Pi Pico, MCP2515, MCP23017, ESP32-CAM, NRF24L01+ и другие).
 - **Поиск по SMD-кодам** — база на 270 974 компонента. Поиск по коду на корпусе, включая поиск по префиксу.
 - **Избранное** — сохранение SMD-кодов, распиновок и даташитов. Офлайн-доступ к PDF.
-- **BoardView** — открытие `.fz`, `.cae`, `.cad`, `.bdv`, `.asc`, `.pcb`, `.tvw` и `.brd`, подсветка цепей, поиск компонентов, слои TOP / BOTTOM / Оба, три цветовые темы (Canifol, OpenBoardView, Light).
+- **BoardView** — открытие `.fz`, `.cae`, `.cad`, `.bdv`, `.asc`, `.pcb`, `.tvw`, `.brd`, `.bv`, `.bvr`, `.cst`, `.gr`, `.f2b`, `.kicad_pcb`, `.json` и IPC-D-356, подсветка цепей, поиск компонентов, слои TOP / BOTTOM / Оба, видимость слоёв и три цветовые темы (Canifol, OpenBoardView, Light).
+- **Прошивки / Дампы (Бета)** — анализ SPI/NAND/eMMC/BIOS/ME/GPU/SPD: карта регионов Intel, hex-просмотр, поиск сигнатур, экспорт региона, diff, правка байтов, заливка/замена/swap/pad, мастер ME, бэкапы и запуск внешних утилит.
 - **Набросок** — рисование схем карандашом/проводом/точкой/текстом, штампы компонентов, загрузка фото платы как фона, зум/панорамирование/пинч, экспорт в PNG.
 - **Макетный режим (Бета)** — макетная плата с БП, мультиметром `UT33A+`, перетаскиваемыми щупами, параметрическими транзисторами, логикой микросхем и рабочими индуктивностями, предохранителями, трансформатором, переменным резистором, выключателем, реле и симистором.
 - **RSS-лента** — видео с YouTube (RU/EN) и Bilibili (ZH) каналов по ремонту. Нативный фуллскрин на Android, iframe на десктопе.
 - **База знаний** — 6 000+ схем и BoardView (10+ ГБ) для ноутбуков, видеокарт и консолей. Синхронизируется с Google Drive (фоллбэк на MEGA), умный поиск (по модели, категории и имени файла), встроенный просмотр PDF и BoardView. Скачивание всей базы офлайн с прогрессом, скоростью и ETA.
 - **Локализация** — русский, английский, китайский. Автоопределение языка системы.
-- **Настройки** — масштаб интерфейса (70–150%), светлая/тёмная тема, размер единого кэша и его очистка, очистка офлайн-избранного, очистка кэша RSS, размер и очистка локальной базы.
+- **Настройки** — масштаб интерфейса (70–150%), пять цветовых тем (Янтарь, Графит, Океан, Лес, Светлая), размер единого кэша и его очистка, очистка офлайн-избранного, очистка кэша RSS, размер и очистка локальной базы.
 
 ### Стек
 
@@ -192,8 +209,8 @@ Tauri 2 · Svelte 5 (руны) · Rust · Vite · `svelte-pdf-view` · `pcbrepai
 
 | Платформа | Файл | Как установить |
 | --- | --- | --- |
-| **Windows** | `Canifol_1.7.1_x64-setup.exe` | Скачать из [Releases](https://github.com/invisiblelevel/canifol/releases) и запустить установщик. |
-| **Android** | `Canifol v1.7.1.apk` | Скачать APK, разрешить установку из неизвестных источников, установить. |
+| **Windows** | `Canifol_1.8.0_x64-setup.exe` | Скачать из [Releases](https://github.com/invisiblelevel/canifol/releases) и запустить установщик. |
+| **Android** | `Canifol v1.8.0.apk` | Скачать APK, разрешить установку из неизвестных источников, установить. |
 | **Linux** | `.deb`, `.rpm`, `.AppImage` | Скачать из Releases. Для AppImage: `chmod +x` и запустить. |
 
 ### Сборка из исходников
@@ -218,16 +235,20 @@ npm run tauri android build -- --apk --debug   # debug APK
 
 ## 中文
 
-Canifol 是一款免费的电子维修技术人员工具。内置元器件计算器、数据表搜索、引脚图、SMD 代码数据库、功能齐全的 **BoardView**、**草图板**（绘制原理图）、**实验电路板（测试版）**、**RSS 订阅**（维修视频）以及 **知识库**。首次启动后完全支持离线使用。
+Canifol 是一款免费的电子维修技术人员工具。内置元器件计算器、数据表搜索、引脚图、SMD 代码数据库、功能齐全的 **BoardView**、**固件 / 转储实验室**（SPI/NAND/eMMC/BIOS）、**草图板**（绘制原理图）、**实验电路板（测试版）**、**RSS 订阅**（维修视频）以及 **知识库**。首次启动后完全支持离线使用。
 
 **支持 Windows、Android 和 Linux。** 桌面版为标准 Windows 安装程序 (`.exe`)，移动版为独立的 Android APK (`.apk`)，Linux 版为 `.deb`、`.rpm` 和 `.AppImage`（通过 GitHub Actions 自动构建）。所有文件均附在每次发布中。
 
-### 1.7.1 新功能与修复
+### 1.8.0 新功能与修复
 
-- **更多真实元件** — 电感、保险丝、变压器、电位器、开关、继电器和双向晶闸管，均具备实际仿真行为而非占位符。保险丝会熔断并可重置；双向晶闸管由控制极触发，断电后复位；继电器触点随线圈动作；电位器是真正的三端分压器；变压器保持隔离并应用变比。
-- **电源按钮移到电源面板** — 主电源开关现在位于实验室电源面板上，顶部工具栏更简洁。
-- **四个新预设** — 保险丝保护、继电器 + LED、变压器 + LED、双向晶闸管负载开关，以及原有的 555/7805/TL494/74HC00/MCU 示例。
-- **细节修复与优化** — 保险丝/晶闸管状态处理、元件参数标注、所有新元件的 RU/EN/ZH 文本、无滚动条的“元件 / 检查器”紧凑面板，以及所有元件的逼真画布绘制。
+- **固件 / 转储模式（NEW，测试版）** — 面向 SPI NOR、NAND、eMMC、BIOS/UEFI、Intel ME、EC、GPU VBIOS 和 DDR3/DDR4/DDR5 SPD 的全屏工作区。默认只读；开启编辑后每次写入都需要 `CONFIRM`，并自动创建带 SHA-256 的时间戳备份。
+- **安全编辑与操作** — Hex 字节编辑、`0xFF`/`0x00` 填充、从 donor 文件替换、16/32 位字节交换、填充/裁剪和备份恢复。Intel ME 向导会提示风险并支持显式填充 ME 区域；可运行 `me_cleaner`/`ifdtool` 等外部工具并查看日志。
+- **Intel 区域图** — 自动识别 IFD 及 Descriptor / BIOS / ME / GbE / PDR / DevExp / EC 区域，显示偏移、大小和填充率；点击区域即可跳转。
+- **Hex 视图与签名** — 4 KB 分页、地址跳转、字节/文本搜索、命中高亮，以及 UEFI `_FVH`、Intel ME `$MAN`/`$MN2`、ZIP、SquashFS、FAT、PEM 和 AMI BIOS 签名扫描。
+- **安全导出与 diff** — 导出选中区域或整个转储为 `.bin`，按块比较两个转储，查看差异范围、跳转并下载 JSON 报告。
+- **转储摘要** — 镜像类型、典型闪存容量、SHA-256、CRC32 和警告。
+- **主题选择** — 设置中提供琥珀、石墨、海洋、森林和浅色主题；顶部按钮快速切换。
+- **BoardView 修复** — FZ-zlib、`.brd` 的 Nails 网络、黄色网络高亮与背景变暗、无铜走线时的虚线 ratsnest、从引脚生成元件标签，以及更快的命中测试。
 
 #### 来自 1.7.0 的电路板模式
 
@@ -250,7 +271,7 @@ Canifol 是一款免费的电子维修技术人员工具。内置元器件计算
 - **BoardView 解析器修复** — GenCAD 的 `UNITS USER/MM/INCH/MIL` 会转换为毫米，焊盘保留真实坐标，支持纯文本 FZ，Apple BRD/BRD2 轮廓会做合理性检查，TVW 解析更快且 ASCII 组件有真实边界，XZZ 对损坏文件更安全。
 - **数据表改进** — 离线收藏恢复正常，PDF 可保存到任意文件夹（桌面、下载、U 盘），二进制传输更快，LCSC 显示真实 API 错误并并行获取数据表链接。
 - **界面与草图板** — 修复结果列表崩溃和知识库高亮中的 HTML 注入，PDF 预览会释放内存，主题/语言保持同步，EN/ZH 引脚图不再被截断，单位（mΩ、mH）正确；草图板的 Delete、Android 触摸、拖动撤销、文件保存和存储已满处理均已修复。
-- **发布稳定性** — 33 个 Rust 单元测试，解析器 panic 不再导致应用退出，BoardView 文件有大小限制。
+- **发布稳定性** — 45 个 Rust 单元测试，解析器 panic 不再导致应用退出，BoardView 文件有大小限制。
 
 ### 功能
 
@@ -263,13 +284,14 @@ Canifol 是一款免费的电子维修技术人员工具。内置元器件计算
 - **引脚图** — 连接器、进口 IC、苏联微芯片和开发板（Arduino Mega 2560、Raspberry Pi Pico、MCP2515、MCP23017、ESP32-CAM、NRF24L01+ 等）。
 - **SMD 代码搜索** — 270,974 个元器件数据库。按封装上印刷的代码搜索，支持前缀查找。
 - **收藏夹** — 保存 SMD 代码、引脚图和数据表。支持离线 PDF。
-- **BoardView** — 打开 `.fz`、`.cae`、`.cad`、`.bdv`、`.asc`、`.pcb`、`.tvw` 和 `.brd` 文件，高亮网络，搜索元器件，切换 TOP / BOTTOM / 两者图层，三种配色主题（Canifol、OpenBoardView、Light）。
+- **BoardView** — 打开 `.fz`、`.cae`、`.cad`、`.bdv`、`.asc`、`.pcb`、`.tvw`、`.brd`、`.bv`、`.bvr`、`.cst`、`.gr`、`.f2b`、`.kicad_pcb`、`.json` 和 IPC-D-356 文件，高亮网络，搜索元器件，切换 TOP / BOTTOM / 双层、逐层显示和三种配色主题（Canifol、OpenBoardView、Light）。
+- **固件 / 转储（测试版）** — SPI/NAND/eMMC/BIOS/ME/GPU/SPD 分析：Intel 区域图、Hex 视图、签名扫描、区域导出、二进制 diff、字节编辑、填充/替换/交换/裁剪、ME 向导、备份和外部工具运行器。
 - **草图板** — 用铅笔/导线/点/文本绘制原理图，图章组件，加载 PCB 照片作为背景，缩放/平移/双指缩放，导出为 PNG。
 - **实验电路板（测试版）** — 配备电源、`UT33A+` 万用表、可拖动探针、参数化三极管、芯片行为模拟，以及可工作的电感、保险丝、变压器、电位器、开关、继电器和双向晶闸管。
 - **RSS 订阅** — 来自 YouTube（俄语/英语）和 Bilibili（中文）维修频道的视频。Android 上原生全屏，桌面端使用 iframe。
 - **知识库** — 6000+ 个原理图和 BoardView（10+ GB），适用于笔记本电脑、显卡和游戏机。从 Google Drive 同步（带 MEGA 备用源），智能搜索（按型号、类别和文件名），内置查看 PDF 和 BoardView 文件。可离线下载整个数据库，显示进度、速度和预计剩余时间。
 - **本地化** — 英语、俄语和中文，自动检测系统语言。
-- **设置** — 界面缩放 (70–150%)、浅色/深色主题、统一缓存大小和清理、离线收藏夹清理、RSS 缓存清理、本地数据库大小和清理。
+- **设置** — 界面缩放 (70–150%)、五种颜色主题（琥珀、石墨、海洋、森林、浅色）、统一缓存大小和清理、离线收藏夹清理、RSS 缓存清理、本地数据库大小和清理。
 
 ### 技术栈
 
@@ -279,8 +301,8 @@ Tauri 2 · Svelte 5 (runes) · Rust · Vite · `svelte-pdf-view` · `pcbrepair` 
 
 | 平台 | 文件 | 安装方法 |
 | --- | --- | --- |
-| **Windows** | `Canifol_1.7.1_x64-setup.exe` | 从 [Releases](https://github.com/invisiblelevel/canifol/releases) 下载并运行安装程序。 |
-| **Android** | `Canifol v1.7.1.apk` | 下载 APK，允许从未知来源安装，然后安装。 |
+| **Windows** | `Canifol_1.8.0_x64-setup.exe` | 从 [Releases](https://github.com/invisiblelevel/canifol/releases) 下载并运行安装程序。 |
+| **Android** | `Canifol v1.8.0.apk` | 下载 APK，允许从未知来源安装，然后安装。 |
 | **Linux** | `.deb`、`.rpm`、`.AppImage` | 从 Releases 下载。AppImage 需 `chmod +x` 后运行。 |
 
 ### 从源码构建

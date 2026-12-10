@@ -4,6 +4,7 @@
   import AboutModal from './lib/components/AboutModal.svelte';
   import SupportModal from './lib/components/SupportModal.svelte';
   import BenchMode from './lib/bench/BenchMode.svelte';
+  import FirmwareMode from './lib/firmware/FirmwareMode.svelte';
   import { navStore } from './lib/stores/navigation.svelte.js';
   import { detectSystemLocale } from './lib/stores/locale.svelte.js';
   import SketchView from './lib/views/SketchView.svelte';
@@ -49,7 +50,9 @@
   });
 </script>
 
-{#if navStore.benchMode}
+{#if navStore.firmwareMode}
+  <FirmwareMode onExit={() => navStore.exitFirmware()} />
+{:else if navStore.benchMode}
   <BenchMode onExit={() => navStore.exitBench()} />
 {:else}
   <AppShell onOpenAbout={() => showAbout = true}>

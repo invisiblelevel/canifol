@@ -76,6 +76,93 @@
 }
 
 /* ============================================================
+   ТЁМНЫЕ ТЕМЫ НА ВЫБОР
+   ============================================================ */
+[data-theme="graphite"] {
+  --bg-base: #14171c;
+  --bg-elevated: #1c2129;
+  --bg-elevated-2: #242b35;
+  --bg-elevated-3: #2e3743;
+  --bg-overlay: rgba(0, 0, 0, 0.68);
+
+  --border-subtle: #2d3541;
+  --border-strong: #414c5b;
+
+  --text-primary: #edf2f7;
+  --text-secondary: #b6c1cf;
+  --text-muted: #7d8a9b;
+
+  --accent: #7dd3fc;
+  --accent-strong: #38bdf8;
+  --accent-dim: rgba(125, 211, 252, 0.14);
+  --accent-glow: rgba(56, 189, 248, 0.32);
+  --grad-primary: linear-gradient(180deg, #a5e4ff 0%, #38bdf8 100%);
+
+  --danger: #fb7185;
+  --success: #4ade80;
+  --warning: #fbbf24;
+
+  --shadow-accent: 0 0 0 1px var(--accent-glow), 0 0 20px var(--accent-dim);
+  --grad-elevated: linear-gradient(180deg, #202730 0%, #1c2129 100%);
+}
+
+[data-theme="ocean"] {
+  --bg-base: #0a1220;
+  --bg-elevated: #101b2f;
+  --bg-elevated-2: #17243b;
+  --bg-elevated-3: #20304a;
+  --bg-overlay: rgba(0, 0, 0, 0.7);
+
+  --border-subtle: #23334d;
+  --border-strong: #344a6b;
+
+  --text-primary: #e8f1ff;
+  --text-secondary: #aec3dd;
+  --text-muted: #7289a6;
+
+  --accent: #38bdf8;
+  --accent-strong: #0ea5e9;
+  --accent-dim: rgba(56, 189, 248, 0.14);
+  --accent-glow: rgba(56, 189, 248, 0.35);
+  --grad-primary: linear-gradient(180deg, #7dd3fc 0%, #0ea5e9 100%);
+
+  --danger: #fb7185;
+  --success: #34d399;
+  --warning: #fbbf24;
+
+  --shadow-accent: 0 0 0 1px var(--accent-glow), 0 0 20px var(--accent-dim);
+  --grad-elevated: linear-gradient(180deg, #132039 0%, #101b2f 100%);
+}
+
+[data-theme="forest"] {
+  --bg-base: #0f1713;
+  --bg-elevated: #17231c;
+  --bg-elevated-2: #1e2d24;
+  --bg-elevated-3: #283a2e;
+  --bg-overlay: rgba(0, 0, 0, 0.68);
+
+  --border-subtle: #2a3d31;
+  --border-strong: #3d5746;
+
+  --text-primary: #eaf5ed;
+  --text-secondary: #b6cbbd;
+  --text-muted: #7e9486;
+
+  --accent: #4ade80;
+  --accent-strong: #22c55e;
+  --accent-dim: rgba(74, 222, 128, 0.13);
+  --accent-glow: rgba(74, 222, 128, 0.32);
+  --grad-primary: linear-gradient(180deg, #86efac 0%, #22c55e 100%);
+
+  --danger: #fb7185;
+  --success: #4ade80;
+  --warning: #fbbf24;
+
+  --shadow-accent: 0 0 0 1px var(--accent-glow), 0 0 20px var(--accent-dim);
+  --grad-elevated: linear-gradient(180deg, #1c2b22 0%, #17231c 100%);
+}
+
+/* ============================================================
    СВЕТЛАЯ ТЕМА
    ============================================================ */
 [data-theme="light"] {

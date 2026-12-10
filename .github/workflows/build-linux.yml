@@ -62,31 +62,36 @@ jobs:
           tagName: ${{ github.ref_name }}
           releaseName: 'Canifol ${{ github.ref_name }}'
           releaseBody: |
-            **Canifol 1.7.1 - Bench Mode update**
+            **Canifol 1.8.0 - Firmware / Dumps update**
 
-            **Bench Mode**
-            - Main power switch moved from the top toolbar onto the laboratory PSU panel.
-            - Added fully simulated inductor, fuse, transformer, potentiometer, SPST switch, relay and triac.
-            - Fuse: blows above its current rating, opens the circuit, logs the event and can be reset.
-            - Triac: gate trigger voltage, holding-current parameter, latching, reset on power-off or from the inspector.
-            - Relay: coil resistance / pull-in voltage; COM switches to NO when energized, to NC when released.
-            - Transformer: turns ratio and isolation (simplified DC/AC model, Vs = Vp x ratio).
-            - Potentiometer: real three-terminal A/W/B divider with adjustable wiper.
-            - Inductor: mH parameter and DC winding model with current-limit check.
-            - New presets: relay + LED, transformer + LED, triac load switch.
+            **Firmware / Dumps (NEW, beta)**
+            - New full-screen firmware lab for SPI NOR, NAND, eMMC, BIOS/UEFI, Intel ME, EC, GPU VBIOS and DDR3/DDR4/DDR5 SPD dumps.
+            - Intel Flash Descriptor map: Descriptor, BIOS, ME, GbE, PDR, DevExp and EC regions with offsets, sizes and fill percentage.
+            - Read-only until editing is enabled; every write creates a timestamped backup with SHA-256 and requires typing CONFIRM.
+            - Hex viewer with 4 KB pages, address jump, byte/text search and highlighted matches; click a byte to edit it.
+            - Region operations: fill 0xFF/0x00, replace from a donor file, swap 16/32-bit words, pad/trim to a target size.
+            - Intel ME wizard with brick-risk warning and explicit ME fill operations; restore from backups.
+            - Signature scan: UEFI _FVH, Intel ME $MAN/$MN2, ZIP, SquashFS, FAT, PEM certificates, AMI BIOS and Intel CPD.
+            - Export a selected region or the whole image to .bin; compare two dumps and download a JSON report.
+            - External tool runner for user-installed utilities (me_cleaner, ifdtool, ...) with exit code and logs.
+            - Android system picker imports the dump into app cache before the same read/edit commands run.
 
-            **UI / localization**
-            - Redesigned left panel: Parts / Inspector tabs and a compact two-column palette; all 16 parts fit without a scrollbar.
-            - Realistic canvas artwork for LEDs, capacitors, diodes, Zeners, transistors, MOSFETs, inductors, fuses, potentiometers, switches, relays, transformers and triacs.
-            - Removed duplicate on-canvas PSU/DMM panels; the right instrument panel is the single control surface.
-            - RU/EN/ZH labels for all new parts, pins, parameters, states and logs.
-            - Part value labels and state controls in the inspector.
-            - Cleaner desktop/mobile toolbar.
+            **Themes**
+            - Five interface themes: Amber, Graphite, Ocean, Forest and Light.
+            - Theme picker in Settings; the top-bar button quickly switches between the selected dark theme and Light.
 
-            **Fixes**
-            - Triac latch no longer resets itself on the same solve.
-            - Fuse/triac state updates are applied safely and persisted with the board.
-            - Build scripts and Vite watcher stability fixes.
+            **BoardView**
+            - FZ-zlib support and safer FZ detection.
+            - Net highlighting from the Nails table for classic .brd files.
+            - High-contrast yellow net focus with dimmed background; clicking a pin no longer highlights the whole component.
+            - Dashed ratsnest for formats without net-tagged copper.
+            - Component labels built from pins when a format omits component records.
+            - Faster pin hit-testing and no redraw on every mouse move.
+
+            **Navigation / polish**
+            - New "Firmware / Dumps" entry with NEW + BETA badges.
+            - Bench Mode now shows only BETA.
+            - 45 Rust unit tests; production builds are built with `tauri build`.
 
             **Downloads:**
             - Windows: `.exe` (NSIS installer) - *attach manually*

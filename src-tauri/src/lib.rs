@@ -2,6 +2,7 @@ mod digikey;
 mod lcsc;
 mod transistors;
 mod boardview;
+mod board_formats;
 mod gencad_parser;
 mod guides;
 mod element14;
@@ -9,6 +10,7 @@ mod bilibili;
 mod tvw_canifol;
 mod tme;
 mod net;
+mod firmware;
 
 use std::fs;
 use std::io::Write;
@@ -604,6 +606,22 @@ pub fn run() {
             open_url_in_browser,
             bilibili::fetch_bilibili_videos,
             boardview::read_boardview,
+            firmware::read_firmware,
+            firmware::read_firmware_chunk,
+            firmware::search_firmware,
+            firmware::export_firmware_range,
+            firmware::compare_firmware,
+            firmware::create_firmware_backup,
+            firmware::save_firmware,
+            firmware::apply_firmware_region,
+            firmware::restore_firmware_backup,
+            firmware::run_external_tool,
+            #[cfg(target_os = "android")]
+            firmware::import_firmware_uri,
+            #[cfg(target_os = "android")]
+            firmware::firmware_cache_path,
+            #[cfg(target_os = "android")]
+            firmware::export_firmware_app,
             guides::fetch_guides,
             guides::get_guides_cache_size,
             guides::clear_guides_cache,
