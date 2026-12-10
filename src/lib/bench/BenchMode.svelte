@@ -268,33 +268,62 @@
     return list;
   });
 
-  const sim = $derived.by(() =>
-    simulateCircuit({
-      id: selectedPresetId,
-      nameKey: '',
-      psu: psuConfig,
-      parts,
-      wires: effectiveWires
-    })
-  );
+  const sim = $derived.by(() => {
+    try {
+      return simulateCircuit({
+        id: selectedPresetId,
+        nameKey: '',
+        psu: psuConfig,
+        parts,
+        wires: effectiveWires
+      });
+    } catch (error) {
+      // A malformed chip layout or an unexpected solver edge case must never
+      // freeze the whole bench. Keep a safe idle simulation and report it.
+      console.error('Bench simulation failed:', error);
+      return {
+        psu: { ...psuConfig, shortCircuit: false, overCurrent: false, hasReturnPath: false },
+        nodeVoltages: new Map(),
+        poweredKeys: new Set(),
+        activePartUids: new Set(),
+        faultPartUids: new Set(),
+        events: [],
+        stateUpdates: []
+      };
+    }
+  });
 
   let lastStateUpdateKey = '';
+  let stateApplyCount = 0;
   $effect(() => {
     const updates = sim.stateUpdates;
     if (!updates.length) {
       lastStateUpdateKey = '';
+      stateApplyCount = 0;
       return;
     }
     const key = updates.map((u) => `${u.uid}:${u.key}:${String(u.value)}`).join('|');
     if (!key || key === lastStateUpdateKey) return;
+    if (stateApplyCount >= 50) return;
+    stateApplyCount++;
     lastStateUpdateKey = key;
-    parts = parts.map((part) => {
+    let changed = false;
+    const nextParts = parts.map((part) => {
       const own = updates.filter((u) => u.uid === part.uid);
       if (!own.length) return part;
       const state = { ...(part.state ?? {}) };
-      for (const u of own) state[u.key] = u.value;
+      let partChanged = false;
+      for (const u of own) {
+        if (state[u.key] !== u.value) {
+          state[u.key] = u.value;
+          partChanged = true;
+        }
+      }
+      if (!partChanged) return part;
+      changed = true;
       return { ...part, state };
     });
+    if (changed) parts = nextParts;
   });
 
   const isCircuitHealthy = $derived(
@@ -441,7 +470,8 @@
     if (kind === 'chip') {
       if (!chipId) return;
       const layout = getChipLayout(chipId);
-      if (!layout) return;
+      if (!layout || !layout.pins?.length) return;
+      if (!Number.isFinite(layout.spanCols) || !Number.isFinite(layout.spanRows) || layout.spanCols <= 0 || layout.spanRows <= 0) return;
       const prefix = layout.name.replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() || 'U';
       let count = 1;
       while (parts.some((p) => p.uid === `${prefix}${count}`)) count++;
@@ -461,6 +491,7 @@
         }
       ];
       selectedPartUid = uid;
+      leftTab = 'inspector';
       pushLog('info', 'partAdded', { uid });
       return;
     }
@@ -503,6 +534,7 @@
       }
     ];
     selectedPartUid = uid;
+    leftTab = 'inspector';
     pushLog('info', 'partAdded', { uid });
   }
 
@@ -1043,6 +1075,7 @@ const PARAM_FALLBACK_LABELS = {
     const hitPart = hitTestPart(wp.x, wp.y);
     if (hitPart) {
       selectedPartUid = hitPart.uid;
+      leftTab = 'inspector';
       const cell = canvasToGrid(wp.x, wp.y);
       dragMode = 'part';
       dragPartUid = hitPart.uid;
@@ -1950,6 +1983,9 @@ const PARAM_FALLBACK_LABELS = {
       <button type="button" class="mini" onclick={() => setZoomAround(zoom * 1.18)} title={b.zoomIn}>
         <ZoomIn size={13} />
       </button>
+      <button type="button" class="mini" onclick={resetView} title={b.resetView ?? 'Reset view'}>
+        <Maximize2 size={13} />
+      </button>
       <button type="button" class="mini" onclick={resetView} title={b.zoomReset}>
         <Maximize2 size={13} />
       </button>
@@ -2305,6 +2341,17 @@ const PARAM_FALLBACK_LABELS = {
               />
             </label>
           {/each}
+
+          {#if selectedPart.kind === 'resistor'}
+            <div class="band-preview">
+              <span class="band-preview__label">{formatPartValue(selectedPart)}</span>
+              <span class="band-preview__bands">
+                {#each getResistorBands(selectedPart.params.ohms ?? 330) as color}
+                  <i style={`background:${color}`}></i>
+                {/each}
+              </span>
+            </div>
+          {/if}
 
           {#if selectedPart.kind === 'fuse'}
             <div class="state-row" class:bad={selectedPart.state?.blown}>
@@ -3193,6 +3240,39 @@ const PARAM_FALLBACK_LABELS = {
     border: 1px solid var(--border-col);
     border-radius: 5px;
     padding: 4px 6px;
+  }
+
+  .band-preview {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 5px;
+    padding: 5px 7px;
+    border: 1px solid var(--border-col);
+    border-radius: 6px;
+    background: var(--bg-shell);
+  }
+
+  .band-preview__label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent-col);
+    font-weight: 700;
+  }
+
+  .band-preview__bands {
+    display: flex;
+    gap: 3px;
+    align-items: center;
+  }
+
+  .band-preview__bands i {
+    display: block;
+    width: 8px;
+    height: 16px;
+    border-radius: 2px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
   }
 
   .stage-col {

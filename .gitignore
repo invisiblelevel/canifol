@@ -17,6 +17,7 @@ yarn-error.log*
 app-icon.png
 changelog.txt
 PROGRESS.md
+{}
 
 # --- Vite / Svelte ---
 dist/

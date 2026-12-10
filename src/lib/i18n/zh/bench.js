@@ -13,6 +13,7 @@ export const bench = {
     toolWire: '连线',
     zoomIn: '+',
     zoomOut: '−',
+    resetView: '重置视图',
     zoomReset: '100%',
     addPart: '添加元件',
     partsTab: '元件',

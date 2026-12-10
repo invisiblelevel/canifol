@@ -13,6 +13,7 @@ export const bench = {
     toolWire: 'Wire',
     zoomIn: '+',
     zoomOut: '−',
+    resetView: 'Reset view',
     zoomReset: '100%',
     addPart: 'Add component',
     partsTab: 'Parts',
