@@ -59,6 +59,8 @@ Canifol is a free toolkit for electronics repair technicians. It combines compon
 - **Theme chooser** — Amber, Graphite, Ocean, Forest and Light themes in Settings; the top-bar button still switches quickly between the selected dark theme and Light.
 - **BoardView fixes** — FZ-zlib support, net highlighting from Nails for `.brd`, a high-contrast yellow net focus with dimmed background, dashed ratsnest for dumps without net-tagged copper, component labels built from pins when the format omits component records, and a faster cursor/pin hit-test path.
 
+> :warning: **Notice — The author is not responsible for any damage to devices resulting from improper or careless handling of firmware files..**
+
 ### Bench and parts from 1.7.1
 
 - **More real bench parts** — inductor, fuse, transformer, potentiometer, SPST switch, relay and triac — all with live simulation, not placeholders. The fuse blows and can be reset; the triac latches from its gate and resets on power-off; relay contacts follow the coil; the potentiometer is a real three-terminal divider; the transformer preserves isolation and applies a turns ratio.
