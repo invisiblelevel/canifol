@@ -5,16 +5,20 @@
 <h1 align="center">Canifol</h1>
 
 <p align="center">
-  <b>One workbench for electronics repair.</b><br>
-  Calculators · Datasheets · Pinouts · SMD database · BoardView · Firmware lab · Bench Mode · Knowledge Base
+  <b>The whole repair bench. One offline app.</b><br>
+  BoardView · Datasheets · Pinouts · Firmware Lab · Breadboard Simulator · Calculators · Sketch · Knowledge Base
 </p>
 
 <p align="center">
-  <a href="https://github.com/invisiblelevel/canifol/releases"><img src="https://img.shields.io/badge/version-1.8.2-blue?style=for-the-badge" alt="Version 1.8.2"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge" alt="MIT License"></a>
-  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-0078D6?style=for-the-badge" alt="Windows, macOS, Linux and Android">
-  <a href="https://tauri.app/"><img src="https://img.shields.io/badge/Tauri-2-24C8DB?style=for-the-badge" alt="Tauri 2"></a>
-  <a href="https://svelte.dev/"><img src="https://img.shields.io/badge/Svelte-5-FF3E00?style=for-the-badge" alt="Svelte 5"></a>
+  <a href="https://github.com/invisiblelevel/canifol/releases/latest">
+    <img src="https://img.shields.io/badge/Download-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-ff9f1c?style=for-the-badge" alt="Download Canifol">
+  </a>
+  <a href="https://github.com/invisiblelevel/canifol/releases">
+    <img src="https://img.shields.io/badge/version-1.8.2-blue?style=for-the-badge" alt="Version 1.8.2">
+  </a>
+  <a href="LICENSE">
+    <img src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge" alt="MIT License">
+  </a>
 </p>
 
 <p align="center">
@@ -27,48 +31,78 @@
 
 ---
 
+## Why Canifol
+
+Most repair utilities do one thing. Canifol puts the tools you reach for **during a real repair** into one app — and several of them go far beyond a simple calculator.
+
+| | |
+| --- | --- |
+| **🔎 BoardView that finds the fault** | Open FZ, CAE, PCB, TVW, BRD, KiCad, EAGLE, EasyEDA, IPC-D-356 and more. Trace nets, highlight connections, search parts, toggle copper layers and see a ratsnest when the file has no copper geometry. |
+| **📄 Datasheets without browser tabs** | Search DigiKey, LCSC, Farnell and TME inside the app, read the PDF in a built-in viewer and keep favourites for offline use. |
+| **🧪 A breadboard that actually simulates** | Virtual PSU, UT33A+ multimeter, wires, probes, 16 real parts and 150+ behavioral ICs — with live voltage, current, faults and presets. |
+| **🛠 Firmware Lab — edit without being reckless** | Inspect SPI/NAND/eMMC/BIOS/ME/SPD dumps, map Intel regions, edit bytes, diff two dumps, run ME cleanup, and convert BIN/HEX/S-record/UF2. Every write requires `CONFIRM` and creates an automatic SHA-256 backup. |
+| **💡 Pinouts you won't find elsewhere** | Connectors, ICs, dev boards — plus a dedicated **Lamps** section with 22 indicator and 28 amplifier tubes, each with a hand-drawn SVG envelope, pin-1/key marker and localized pin table. |
+| **⚡ Calculators that show the circuit** | Resistors, capacitors, inductors, BMS and transistors, including live SVG voltage-divider and LED-resistor schematics, color codes and a high-voltage ESR database. |
+| **📚 A 10+ GB repair library inside the app** | 6,000+ schematics and BoardViews for laptops, GPUs and consoles. Search, open PDFs/BoardViews in place or download the whole library for offline work. |
+| **✏️ Sketch and think visually** | Draw schematics with pencil/wire/text, stamp components, load a board photo as background and export PNG. |
+
+> **One toolbox instead of ten browser tabs, three folders of PDFs and a dozen loose utilities.**
+
+---
+
 ## Screenshots
 
 <p align="center">
-  <img src="docs/screenshots/lamps.png" alt="Lamps pinouts — amplifier tube 6N1P with SVG scheme and pin 1 key marker" width="100%">
+  <img src="docs/screenshots/boardview.png" alt="BoardView — SWITCH NS-HAC-CPU-20 board with highlighted net and component pins" width="100%">
 </p>
 
-<p align="center"><sub><b>Lamps pinouts</b> — 22 indicator and 28 amplifier tubes with custom SVG schemes and localized pin tables.</sub></p>
+<p align="center"><sub><b>BoardView</b> — SWITCH NS-HAC-CPU-20. Net tracing, copper/lines/pins/components toggles and a selected-net card, right inside the app.</sub></p>
 
-| Calculators | Capacitor ESR |
+<p align="center">
+  <img src="docs/screenshots/datasheets-pdf.png" alt="Built-in PDF viewer showing the LM7805 datasheet" width="100%">
+</p>
+
+<p align="center"><sub><b>Datasheets</b> — search results, offline PDF cache and a built-in viewer: page navigation, zoom, fullscreen and download.</sub></p>
+
+| Datasheet search | Lamps pinouts |
 | :---: | :---: |
-| <img src="docs/screenshots/led-resistor.png" alt="LED resistor calculator with schematic and E24 result"> | <img src="docs/screenshots/esr.png" alt="Capacitor ESR calculator for 680 uF 400 V"> |
-| **Resistor calculator** — LED series resistor, E24, current, power and schematic | **ESR database** — 680 µF 400 V high-voltage electrolytes |
+| <img src="docs/screenshots/datasheets.png" alt="Datasheet search results for LM7805"> | <img src="docs/screenshots/lamps.png" alt="Lamps pinouts — 6Н1П tube with SVG scheme"> |
+| **DigiKey · LCSC · Farnell · TME** — search for a part and open the PDF immediately | **Indicator & amplifier tubes** — 50 lamps with custom SVG schemes and pin tables |
 
-| Bench Mode | Settings |
+| Breadboard Mode | Calculator examples |
 | :---: | :---: |
-| <img src="docs/screenshots/bench.png" alt="Breadboard Mode with a resistor selected in Inspector and live color bands"> | <img src="docs/screenshots/themes.png" alt="Settings with five color themes and 70–200% interface scale"> |
-| **Breadboard Mode** — selected part Inspector, live parameters and resistor color bands | **Settings** — Amber, Graphite, Ocean, Forest, Light; interface scale 70–200% |
+| <img src="docs/screenshots/bench.png" alt="Breadboard Mode with selected resistor, Inspector, live wires and PSU/multimeter"> | <img src="docs/screenshots/led-resistor.png" alt="LED resistor calculator with schematic and E24 result"> |
+| **Live circuit sandbox** — PSU, UT33A+ multimeter, wires, 150+ ICs, Inspector and live resistor color bands | **LED resistor** — ideal R, nearest E24, actual current, power and schematic |
 
-> **6,000+ schematics and BoardViews (10+ GB)** for laptops, GPUs and consoles — searchable and readable right inside the app.
+| Capacitor ESR | Themes |
+| :---: | :---: |
+| <img src="docs/screenshots/esr.png" alt="Capacitor ESR calculator for 680 µF 400 V"> | <img src="docs/screenshots/themes.png" alt="Settings — five color themes and 70–200% interface scale"> |
+| **High-voltage ESR** — 680 µF 400 V and other 400/450 V electrolytes | **Five themes** — Amber, Graphite, Ocean, Forest, Light; zoom 70–200% |
 
 ---
 
 ## English
 
-**Canifol** is a free, cross-platform repair workbench: component calculators, datasheet search, pinouts, an SMD code database, BoardView, a firmware/dump editor, a schematic sketch pad, a virtual breadboard and a 10+ GB knowledge base. It works offline after the first launch.
+**Canifol** is a free, cross-platform electronics repair workstation. It runs on Windows, macOS, Linux and Android, and works offline after the first launch.
 
-### What's inside
+### Feature map
 
-| | |
+| Module | What you get |
 | --- | --- |
-| **Calculators** | Resistors (SMD, color code, Ohm's law, divider with live schematic, LED resistor), capacitors (marking, Xc, ESR incl. 400/450 V), inductors, BMS, transistors. |
-| **Datasheets** | DigiKey, LCSC, Farnell and TME search, offline PDF cache, built-in viewer. |
-| **Pinouts** | Connectors, imported and Soviet ICs, dev boards, and **Lamps** — 22 indicator + 28 amplifier tubes with custom SVG schemes. |
-| **BoardView** | FZ, CAE, PCB, TVW, BRD, KiCad, EAGLE, EasyEDA, IPC-D-356 and more; layers, nets, components, ratsnest. |
-| **Firmware / Dumps** | SPI/NAND/eMMC/BIOS/ME/SPD analysis, hex editing, regions, diff, backup + `CONFIRM`, ME wizard, external tools, lossless BIN/HEX/S-record/UF2 converter. |
-| **Bench Mode** | Virtual PSU, UT33A+ multimeter, wires, drag-and-drop parts and 150+ behavioral ICs; live Inspector and resistor bands. |
-| **Sketch & Knowledge Base** | Draw schematics, load a board photo, export PNG. Browse 6,000+ schematics and BoardViews, download for offline use. |
+| **BoardView** | 20+ formats: FZ/CAE, XZZ PCB, TVW, Test_Link BRD/BV/BVR/CST, KiCad, EAGLE, EasyEDA, IPC-D-356 and more. Layers, copper, pads, vias, net highlight, component search, ratsnest, zoom/pan/pinch. |
+| **Firmware / Dumps** | Intel Flash Descriptor regions, signature scan, 4 KB hex pages, byte edits, fill/replace/swap/pad, ME wizard, SHA-256 backups + restore, binary diff, external tools. Converter: BIN/RAW ↔ Intel HEX ↔ Motorola S-record ↔ UF2 plus UEFI/AMI capsule extraction. |
+| **Datasheets** | Search DigiKey, LCSC, Farnell and TME; cached PDFs; favourite PDFs offline; built-in reader; copy to any folder. |
+| **Breadboard Mode** | PSU 0–30 V with current limit, UT33A+ multimeter (DC V, AC V, Ω, continuity, diode, capacitance), draggable probes, 16 parts, 150+ ICs, presets, Inspector, live colors and faults. |
+| **Calculators** | Resistor: SMD, color bands, Ohm's law, series/parallel, voltage divider with live schematic, E24 picker, LED resistor. Capacitor: marking, Xc, connections, ESR (low-ESR, audio, high-temp, 400/450 V high-voltage). Inductor: marking, Xl, connections, Wheeler. BMS: balancing, pack, shunt, MOSFET. Transistors: analog search, parametric search, base resistor. |
+| **Pinouts** | Connectors, imported ICs, Soviet ICs, dev boards and **Lamps** (22 indicator + 28 amplifier tubes) with SVG schemes, search and Favorites. |
+| **Sketch** | Schematic drawing with pencil/wire/dot/text, component stamps, PCB-photo background, zoom/pan/pinch and PNG export. |
+| **Knowledge Base** | 6,000+ schematics and BoardViews (10+ GB), search by model/category/file, in-app PDF and BoardView previews, Google Drive sync with MEGA fallback and full offline download. |
+| **Favorites / RSS / Settings** | Offline favourites; repair videos from YouTube and Bilibili; five themes; interface zoom; cache/database cleanup; RU/EN/ZH localization. |
 
 ### New in 1.8.2
 
 - **Voltage divider schematic** — Vin, R1, Vout, R2, GND with live values and ratio.
-- **ESR database expansion** — high-voltage 400/450 V electrolytes: 680 µF 400 V, 1000 µF 400 V, 1500–6800 µF 450 V, plus more low-voltage values.
+- **Expanded ESR database** — high-voltage 400/450 V electrolytes: 680 µF 400 V, 1000 µF 400 V, 1500–6800 µF 450 V, plus more low-voltage values.
 - **LED resistor calculator** — nearest E24, actual current, power rating and schematic.
 - **All-platform releases** — one `v*` tag builds Windows, macOS Universal, Linux and Android packages.
 
@@ -81,7 +115,7 @@
 | **Linux** | `.deb`, `.rpm`, `.AppImage` (`chmod +x` for AppImage) |
 | **Android** | `Canifol v1.8.2.apk` (allow install from unknown sources) |
 
-All files are attached to [Releases](https://github.com/invisiblelevel/canifol/releases). Full version history: [CHANGELOG.md](CHANGELOG.md).
+All packages: [Releases](https://github.com/invisiblelevel/canifol/releases). Version history: [CHANGELOG.md](CHANGELOG.md).
 
 ### Build
 
@@ -94,27 +128,29 @@ npm run tauri build                  # desktop release
 npm run tauri android build -- --apk # Android APK
 ```
 
-Copy `src-tauri/.env.example` to `src-tauri/.env` to add datasheet API keys. Pushing a `v*` tag runs [build-release.yml](.github/workflows/build-release.yml) and creates a draft release with all platforms.
+Copy `src-tauri/.env.example` to `src-tauri/.env` to add datasheet API keys. Pushing a `v*` tag runs [build-release.yml](.github/workflows/build-release.yml) and creates a draft release for Windows, macOS, Linux and Android.
 
-> **Firmware safety:** every write requires typed `CONFIRM` and creates an automatic SHA-256 backup. You can damage a device with a wrong image — always verify size and checksum before flashing.
+> **Firmware safety:** every write requires typed `CONFIRM` and creates an automatic SHA-256 backup. A wrong image can brick a device — always verify size and checksum before flashing.
 
 ---
 
 ## Русский
 
-**Canifol** — бесплатная кроссплатформенная мастерская ремонтника: калькуляторы компонентов, поиск даташитов, распиновки, база SMD-кодов, BoardView, редактор прошивок и дампов, набросок схем, виртуальная макетная плата и база знаний на 10+ ГБ. После первого запуска работает офлайн.
+**Canifol** — бесплатная кроссплатформенная мастерская ремонтника. Работает на Windows, macOS, Linux и Android; после первого запуска — полностью офлайн.
 
-### Что внутри
+### Карта возможностей
 
-| | |
+| Модуль | Что внутри |
 | --- | --- |
-| **Калькуляторы** | Резисторы (SMD, цветовая маркировка, закон Ома, делитель с живой схемой, LED-резистор), конденсаторы (маркировка, Xc, ESR включая 400/450 В), катушки, BMS, транзисторы. |
-| **Даташиты** | Поиск через DigiKey, LCSC, Farnell и TME, офлайн-кэш PDF, встроенный просмотрщик. |
-| **Распиновки** | Разъёмы, импортные и советские микросхемы, платы разработчика и **«Лампы»** — 22 индикаторные + 28 усилительных со своими SVG-схемами. |
-| **BoardView** | FZ, CAE, PCB, TVW, BRD, KiCad, EAGLE, EasyEDA, IPC-D-356 и другие; слои, цепи, компоненты, ratsnest. |
-| **Прошивки / Дампы** | Анализ SPI/NAND/eMMC/BIOS/ME/SPD, hex-правка, регионы, diff, бэкап + `CONFIRM`, мастер ME, внешние утилиты, lossless-конвертер BIN/HEX/S-record/UF2. |
-| **Макетный режим** | Виртуальный БП, мультиметр UT33A+, провода, детали и 150+ поведенческих микросхем; живой Inspector и цветные кольца резисторов. |
-| **Набросок и База знаний** | Рисование схем, фото платы как фон, экспорт PNG. 6 000+ схем и BoardView, скачивание базы для офлайна. |
+| **BoardView** | 20+ форматов: FZ/CAE, XZZ PCB, TVW, Test_Link BRD/BV/BVR/CST, KiCad, EAGLE, EasyEDA, IPC-D-356 и другие. Слои, медь, площадки, виа, подсветка цепей, поиск компонентов, ratsnest, зум/панорамирование/пинч. |
+| **Прошивки / Дампы** | Регионы Intel Flash Descriptor, поиск сигнатур, hex по 4 КБ, правка байтов, fill/replace/swap/pad, мастер ME, бэкапы SHA-256 + восстановление, diff, внешние утилиты. Конвертер: BIN/RAW ↔ Intel HEX ↔ Motorola S-record ↔ UF2 и распаковка UEFI/AMI-капсул. |
+| **Даташиты** | Поиск DigiKey, LCSC, Farnell, TME; кэш PDF; избранные PDF офлайн; встроенный просмотрщик; сохранение в любую папку. |
+| **Макетный режим** | БП 0–30 В с ограничением тока, UT33A+ (DC V, AC V, Ω, прозвонка, диод, ёмкость), перетаскиваемые щупы, 16 деталей, 150+ ИС, пресеты, Inspector, живая индикация и faults. |
+| **Калькуляторы** | Резисторы: SMD, цветовые коды, закон Ома, соединения, делитель с живой схемой, подбор E24, LED-резистор. Конденсаторы: маркировка, Xc, соединения, ESR (low-ESR, audio, high-temp, высоковольтные 400/450 В). Катушки: маркировка, Xl, соединения, Уилер. BMS: балансир, сборка, шунт, MOSFET. Транзисторы: поиск аналогов, подбор, базовый резистор. |
+| **Распиновки** | Разъёмы, импортные и советские ИС, платы разработчика и **«Лампы»** (22 индикаторные + 28 усилительных) со SVG-схемами, поиском и избранным. |
+| **Набросок** | Рисование схем карандашом/проводом/точкой/текстом, штампы компонентов, фото платы как фон, зум/панорамирование/пинч, экспорт PNG. |
+| **База знаний** | 6 000+ схем и BoardView (10+ ГБ), поиск по модели/категории/файлу, встроенный просмотр PDF и BoardView, синхронизация Google Drive с фоллбэком на MEGA и полное офлайн-скачивание. |
+| **Избранное / RSS / Настройки** | Офлайн-избранное; видео с YouTube и Bilibili; пять тем; масштаб интерфейса; очистка кэша и базы; локализация RU/EN/ZH. |
 
 ### Новое в 1.8.2
 
@@ -132,7 +168,7 @@ Copy `src-tauri/.env.example` to `src-tauri/.env` to add datasheet API keys. Pus
 | **Linux** | `.deb`, `.rpm`, `.AppImage` (для AppImage: `chmod +x`) |
 | **Android** | `Canifol v1.8.2.apk` (разрешить установку из неизвестных источников) |
 
-Все файлы — в [Releases](https://github.com/invisiblelevel/canifol/releases). Полная история версий: [CHANGELOG.md](CHANGELOG.md).
+Все пакеты: [Releases](https://github.com/invisiblelevel/canifol/releases). История версий: [CHANGELOG.md](CHANGELOG.md).
 
 ### Сборка
 
@@ -145,7 +181,7 @@ npm run tauri build                  # релиз для десктопа
 npm run tauri android build -- --apk # APK Android
 ```
 
-Для API даташитов скопируй `src-tauri/.env.example` в `src-tauri/.env`. Пуш тега `v*` запускает [build-release.yml](.github/workflows/build-release.yml) и создаёт draft-релиз со всеми платформами.
+Для API даташитов скопируй `src-tauri/.env.example` в `src-tauri/.env`. Пуш тега `v*` запускает [build-release.yml](.github/workflows/build-release.yml) и создаёт draft-релиз для Windows, macOS, Linux и Android.
 
 > **Безопасность прошивок:** каждая запись требует ввести `CONFIRM` и автоматически создаёт бэкап с SHA-256. Неверный образ может вывести устройство из строя — проверяй размер и контрольную сумму перед прошивкой.
 
@@ -153,19 +189,21 @@ npm run tauri android build -- --apk # APK Android
 
 ## 中文
 
-**Canifol** 是一款免费、跨平台的电子维修工作台：元器件计算器、数据表搜索、引脚图、SMD 代码数据库、BoardView、固件/转储编辑器、原理图草图板、虚拟面包板和 10+ GB 知识库。首次启动后可完全离线使用。
+**Canifol** 是一款免费、跨平台的电子维修工作台。支持 Windows、macOS、Linux 和 Android，首次启动后可完全离线使用。
 
-### 功能一览
+### 功能地图
 
-| | |
+| 模块 | 内容 |
 | --- | --- |
-| **计算器** | 电阻（SMD、色环、欧姆定律、带实时原理图的分压器、LED 电阻）、电容（标记、Xc、包括 400/450 V 的 ESR）、电感、BMS、晶体管。 |
-| **数据表** | DigiKey、LCSC、Farnell、TME 搜索，离线 PDF 缓存，内置阅读器。 |
-| **引脚图** | 连接器、进口和苏联 IC、开发板，以及 **电子管**——22 个指示管 + 28 个放大管，配有自定义 SVG 示意图。 |
-| **BoardView** | FZ、CAE、PCB、TVW、BRD、KiCad、EAGLE、EasyEDA、IPC-D-356 等；图层、网络、元器件、飞线。 |
-| **固件 / 转储** | SPI/NAND/eMMC/BIOS/ME/SPD 分析、Hex 编辑、区域、diff、备份 + `CONFIRM`、ME 向导、外部工具、无损 BIN/HEX/S-record/UF2 转换器。 |
-| **实验电路板** | 虚拟电源、UT33A+ 万用表、导线、可拖放元件和 150+ 行为级 IC；实时 Inspector 和电阻色环。 |
-| **草图板与知识库** | 绘制原理图、加载电路板照片、导出 PNG。浏览 6,000+ 原理图和 BoardView，可下载离线使用。 |
+| **BoardView** | 支持 20+ 种格式：FZ/CAE、XZZ PCB、TVW、Test_Link BRD/BV/BVR/CST、KiCad、EAGLE、EasyEDA、IPC-D-356 等。图层、铜箔、焊盘、过孔、网络高亮、元件搜索、飞线、缩放/平移/双指缩放。 |
+| **固件 / 转储** | Intel Flash Descriptor 区域、签名扫描、4 KB Hex 分页、字节编辑、fill/replace/swap/pad、ME 向导、SHA-256 备份与恢复、diff、外部工具。转换器：BIN/RAW ↔ Intel HEX ↔ Motorola S-record ↔ UF2，并可解包 UEFI/AMI BIOS 胶囊。 |
+| **数据表** | 搜索 DigiKey、LCSC、Farnell、TME；离线 PDF 缓存；收藏 PDF；内置阅读器；保存到任意文件夹。 |
+| **实验电路板** | 0–30 V 限流电源、UT33A+ 万用表（DC V、AC V、Ω、通断、二极管、电容）、可拖动探针、16 种元件、150+ 行为级 IC、预设、Inspector、实时状态和故障。 |
+| **计算器** | 电阻：SMD、色环、欧姆定律、串并联、带实时原理图的分压器、E24 选型、LED 电阻。电容：标记、Xc、连接、ESR（low-ESR、音频、高温、400/450 V 高压）。电感：标记、Xl、连接、Wheeler。BMS：均衡、电池组、分流器、MOSFET。晶体管：型号搜索、参数选型、基极电阻。 |
+| **引脚图** | 连接器、进口和苏联 IC、开发板，以及 **电子管**（22 个指示管 + 28 个放大管），带 SVG 示意图、搜索和收藏。 |
+| **草图板** | 铅笔/导线/点/文字绘制原理图、元件图章、PCB 照片背景、缩放/平移/双指缩放、导出 PNG。 |
+| **知识库** | 6,000+ 原理图和 BoardView（10+ GB），按型号/类别/文件名搜索，内置 PDF 和 BoardView 预览，Google Drive 同步 + MEGA 备用，支持完整离线下载。 |
+| **收藏 / RSS / 设置** | 离线收藏；YouTube、Bilibili 维修视频；五种主题；界面缩放；缓存和数据库清理；RU/EN/ZH 本地化。 |
 
 ### 1.8.2 新功能
 
@@ -183,7 +221,7 @@ npm run tauri android build -- --apk # APK Android
 | **Linux** | `.deb`、`.rpm`、`.AppImage`（AppImage 需 `chmod +x`） |
 | **Android** | `Canifol v1.8.2.apk`（允许安装未知来源应用） |
 
-所有文件见 [Releases](https://github.com/invisiblelevel/canifol/releases)。完整版本历史：[CHANGELOG.md](CHANGELOG.md)。
+所有安装包：[Releases](https://github.com/invisiblelevel/canifol/releases)。版本历史：[CHANGELOG.md](CHANGELOG.md)。
 
 ### 构建
 
@@ -196,10 +234,12 @@ npm run tauri build                  # 桌面发布
 npm run tauri android build -- --apk # Android APK
 ```
 
-将 `src-tauri/.env.example` 复制为 `src-tauri/.env` 可配置数据表 API 密钥。推送 `v*` 标签会运行 [build-release.yml](.github/workflows/build-release.yml)，生成包含所有平台的 draft release。
+将 `src-tauri/.env.example` 复制为 `src-tauri/.env` 可配置数据表 API 密钥。推送 `v*` 标签会运行 [build-release.yml](.github/workflows/build-release.yml)，生成 Windows、macOS、Linux 和 Android 的 draft release。
 
 > **固件安全：** 每次写入都需要输入 `CONFIRM`，并自动创建带 SHA-256 的备份。错误的镜像可能损坏设备——刷写前务必核对大小和校验和。
 
 ---
 
-<p align="center"><sub>Canifol is open source under the MIT license. Full version history: <a href="CHANGELOG.md">CHANGELOG.md</a>.</sub></p>
+<div align="center">
+<sub>MIT licensed · <a href="CHANGELOG.md">Changelog</a> · <a href="https://github.com/invisiblelevel/canifol/releases">Releases</a> · <a href="https://invisiblelevel.github.io/canifol/">Website</a></sub>
+</div>
