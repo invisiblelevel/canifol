@@ -66,6 +66,53 @@ jobs:
       - name: Install frontend dependencies
         run: npm install
 
+      - name: Restore Tauri AppImage tools
+        if: matrix.platform == 'ubuntu-22.04'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/tauri
+          key: tauri-appimage-tools-x86_64-${{ hashFiles('src-tauri/Cargo.lock') }}
+
+      # The bundler downloads AppRun/linuxdeploy itself without retry. A
+      # transient GitHub connection refusal then fails the whole Linux job
+      # even though .deb and .rpm are already built. Pre-fill its cache with
+      # retries; the bundler skips every tool that already exists.
+      - name: Prefetch AppImage tools (with retry)
+        if: matrix.platform == 'ubuntu-22.04'
+        shell: bash
+        run: |
+          set -euo pipefail
+          TOOLS_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/tauri"
+          mkdir -p "$TOOLS_DIR"
+          fetch() {
+            local name="$1" url="$2"
+            if [ -s "$TOOLS_DIR/$name" ]; then
+              echo "cached: $name"
+              chmod +x "$TOOLS_DIR/$name"
+              return 0
+            fi
+            if curl -fL --retry 8 --retry-all-errors --retry-delay 10 \
+                --connect-timeout 20 --max-time 600 \
+                -o "$TOOLS_DIR/$name.part" "$url"; then
+              mv "$TOOLS_DIR/$name.part" "$TOOLS_DIR/$name"
+              chmod +x "$TOOLS_DIR/$name"
+              echo "fetched: $name"
+            else
+              rm -f "$TOOLS_DIR/$name.part"
+              echo "::warning::$name not prefetched; Tauri will try once itself"
+            fi
+          }
+          fetch "AppRun-x86_64" \
+            "https://github.com/tauri-apps/binary-releases/releases/download/apprun-old/AppRun-x86_64"
+          fetch "linuxdeploy-x86_64.AppImage" \
+            "https://github.com/tauri-apps/binary-releases/releases/download/linuxdeploy/linuxdeploy-x86_64.AppImage"
+          fetch "linuxdeploy-plugin-gtk.sh" \
+            "https://raw.githubusercontent.com/tauri-apps/linuxdeploy-plugin-gtk/master/linuxdeploy-plugin-gtk.sh"
+          fetch "linuxdeploy-plugin-gstreamer.sh" \
+            "https://raw.githubusercontent.com/tauri-apps/linuxdeploy-plugin-gstreamer/master/linuxdeploy-plugin-gstreamer.sh"
+          fetch "linuxdeploy-plugin-appimage.AppImage" \
+            "https://github.com/linuxdeploy/linuxdeploy-plugin-appimage/releases/download/continuous/linuxdeploy-plugin-appimage-x86_64.AppImage"
+
       - name: Build and upload to draft release
         uses: tauri-apps/tauri-action@v0
         env:

@@ -10,6 +10,7 @@ A short, human-readable list of what changed.
 - ESR database expanded to 5 datasets: more 680–22000 µF electrolytics and high-voltage 400/450 V parts, including **680 µF 400 V** and **1000 µF 400 V**. General mode picks high-voltage data automatically at 250 V+.
 - One release workflow now builds **Windows, macOS Universal, Linux and Android** from a single `v*` tag.
 - Android CI no longer uses the broken `setup-android@v3` action; it uses the runner's preinstalled SDK, installs platform `android-37.0`, build-tools `36.0.0` and NDK `30.0.16248370`, and generates a JKS CI signing key.
+- Linux CI prefetches and caches Tauri's AppImage tools (AppRun, linuxdeploy and plugins) with retries, so a transient GitHub `Connection refused` no longer kills the job after `.deb` and `.rpm` were already built.
 
 **Bench Mode**
 - Fixed adding ICs (renderer crash on chips), canvas smearing after resize, and state-update loops.
