@@ -1,21 +1,23 @@
-<div align="center">
-
-<img src="docs/logo.png" width="112" alt="Canifol logo" />
-
-<h1>Canifol</h1>
-
-<p><strong>One workbench for electronics repair.</strong><br />
-Calculators · Datasheets · Pinouts · SMD database · BoardView · Firmware lab · Bench Mode · Knowledge Base</p>
-
-<p>
-  <a href="https://github.com/invisiblelevel/canifol/releases"><img src="https://img.shields.io/badge/version-1.8.2-blue.svg" alt="Version 1.8.2" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT" /></a>
-  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-0078D6.svg" alt="Windows, macOS, Linux, Android" />
-  <a href="https://tauri.app/"><img src="https://img.shields.io/badge/Tauri-2-24C8DB.svg" alt="Tauri 2" /></a>
-  <a href="https://svelte.dev/"><img src="https://img.shields.io/badge/Svelte-5-FF3E00.svg" alt="Svelte 5" /></a>
+<p align="center">
+  <img src="docs/cover.jpg" alt="Canifol — electronics repair assistant" width="100%">
 </p>
 
-<p>
+<h1 align="center">Canifol</h1>
+
+<p align="center">
+  <b>One workbench for electronics repair.</b><br>
+  Calculators · Datasheets · Pinouts · SMD database · BoardView · Firmware lab · Bench Mode · Knowledge Base
+</p>
+
+<p align="center">
+  <a href="https://github.com/invisiblelevel/canifol/releases"><img src="https://img.shields.io/badge/version-1.8.2-blue?style=for-the-badge" alt="Version 1.8.2"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge" alt="MIT License"></a>
+  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-0078D6?style=for-the-badge" alt="Windows, macOS, Linux and Android">
+  <a href="https://tauri.app/"><img src="https://img.shields.io/badge/Tauri-2-24C8DB?style=for-the-badge" alt="Tauri 2"></a>
+  <a href="https://svelte.dev/"><img src="https://img.shields.io/badge/Svelte-5-FF3E00?style=for-the-badge" alt="Svelte 5"></a>
+</p>
+
+<p align="center">
   <a href="#english">English</a> ·
   <a href="#русский">Русский</a> ·
   <a href="#中文">中文</a> ·
@@ -23,7 +25,25 @@ Calculators · Datasheets · Pinouts · SMD database · BoardView · Firmware la
   <a href="https://invisiblelevel.github.io/canifol/">Website</a>
 </p>
 
-</div>
+---
+
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/lamps.png" alt="Lamps pinouts — amplifier tube 6N1P with SVG scheme and pin 1 key marker" width="100%">
+</p>
+
+<p align="center"><sub><b>Lamps pinouts</b> — 22 indicator and 28 amplifier tubes with custom SVG schemes and localized pin tables.</sub></p>
+
+| Calculators | Capacitor ESR |
+| :---: | :---: |
+| <img src="docs/screenshots/led-resistor.png" alt="LED resistor calculator with schematic and E24 result"> | <img src="docs/screenshots/esr.png" alt="Capacitor ESR calculator for 680 uF 400 V"> |
+| **Resistor calculator** — LED series resistor, E24, current, power and schematic | **ESR database** — 680 µF 400 V high-voltage electrolytes |
+
+| Bench Mode | Settings |
+| :---: | :---: |
+| <img src="docs/screenshots/bench.png" alt="Breadboard Mode with a resistor selected in Inspector and live color bands"> | <img src="docs/screenshots/themes.png" alt="Settings with five color themes and 70–200% interface scale"> |
+| **Breadboard Mode** — selected part Inspector, live parameters and resistor color bands | **Settings** — Amber, Graphite, Ocean, Forest, Light; interface scale 70–200% |
 
 > **6,000+ schematics and BoardViews (10+ GB)** for laptops, GPUs and consoles — searchable and readable right inside the app.
 
@@ -61,7 +81,7 @@ Calculators · Datasheets · Pinouts · SMD database · BoardView · Firmware la
 | **Linux** | `.deb`, `.rpm`, `.AppImage` (`chmod +x` for AppImage) |
 | **Android** | `Canifol v1.8.2.apk` (allow install from unknown sources) |
 
-All files are attached to [Releases](https://github.com/invisiblelevel/canifol/releases).
+All files are attached to [Releases](https://github.com/invisiblelevel/canifol/releases). Full version history: [CHANGELOG.md](CHANGELOG.md).
 
 ### Build
 
@@ -112,7 +132,7 @@ Copy `src-tauri/.env.example` to `src-tauri/.env` to add datasheet API keys. Pus
 | **Linux** | `.deb`, `.rpm`, `.AppImage` (для AppImage: `chmod +x`) |
 | **Android** | `Canifol v1.8.2.apk` (разрешить установку из неизвестных источников) |
 
-Все файлы — в [Releases](https://github.com/invisiblelevel/canifol/releases).
+Все файлы — в [Releases](https://github.com/invisiblelevel/canifol/releases). Полная история версий: [CHANGELOG.md](CHANGELOG.md).
 
 ### Сборка
 
@@ -163,7 +183,7 @@ npm run tauri android build -- --apk # APK Android
 | **Linux** | `.deb`、`.rpm`、`.AppImage`（AppImage 需 `chmod +x`） |
 | **Android** | `Canifol v1.8.2.apk`（允许安装未知来源应用） |
 
-所有文件见 [Releases](https://github.com/invisiblelevel/canifol/releases)。
+所有文件见 [Releases](https://github.com/invisiblelevel/canifol/releases)。完整版本历史：[CHANGELOG.md](CHANGELOG.md)。
 
 ### 构建
 
@@ -182,6 +202,4 @@ npm run tauri android build -- --apk # Android APK
 
 ---
 
-<div align="center">
-<sub>Canifol is open source under the MIT license. Full version history: <a href="CHANGELOG.md">CHANGELOG.md</a>.</sub>
-</div>
+<p align="center"><sub>Canifol is open source under the MIT license. Full version history: <a href="CHANGELOG.md">CHANGELOG.md</a>.</sub></p>
