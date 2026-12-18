@@ -8,7 +8,8 @@ export const calculators = {
       "ohm": "Ohm's law",
       "connections": "Connections",
       "divider": "Divider",
-      "pick": "Pick resistor"
+      "pick": "Pick resistor",
+      "led": "LED resistor"
     },
     "labels": {
       "smd": "SMD code",
@@ -58,7 +59,16 @@ export const calculators = {
       "nearestE24": "Nearest E24",
       "warnPowerHigh": "Power above 5 W — use a high-power resistor",
       "warnCurrentHigh": "Current above 1 A — check your wiring",
-      "about": "Description"
+      "about": "Description",
+      "ledSupply": "Supply voltage, V",
+      "ledForward": "LED forward drop, V",
+      "ledCurrent": "LED current, mA",
+      "ledCount": "LEDs in series",
+      "ledIdealR": "Ideal R",
+      "ledNearestE24": "Nearest E24",
+      "ledActualCurrent": "Actual current",
+      "ledPower": "Resistor power",
+      "ledInvalid": "Supply must be greater than the total LED forward drop."
     }
   },
   "capacitors": {
@@ -112,6 +122,7 @@ export const calculators = {
       "esrTypeLowEsr": "Low-ESR (SMPS)",
       "esrTypeAudio": "Audio (signal path)",
       "esrTypeHighTemp": "High temperature (105 °C+)",
+      "esrTypeHighVoltage": "High voltage (250 V+, 400/450 V)",
       "esrPresetsCap": "Quick capacitance",
       "esrPresetsVolt": "Voltage",
       "esrRange": "Normal ESR",

@@ -9,7 +9,7 @@ import ESR_TABLE from '../data/esrTable.json';
  * Возвращает список типов конденсаторов для селектора.
  */
 export function getEsrTypes() {
-  return ['general', 'lowEsr', 'audio', 'highTemp'];
+  return ['general', 'lowEsr', 'audio', 'highTemp', 'highVoltage'];
 }
 
 /**
@@ -20,7 +20,8 @@ export const ESR_TYPE_KEYS = {
   general:  'esrTypeGeneral',
   lowEsr:   'esrTypeLowEsr',
   audio:    'esrTypeAudio',
-  highTemp: 'esrTypeHighTemp'
+  highTemp: 'esrTypeHighTemp',
+  highVoltage: 'esrTypeHighVoltage'
 };
 
 /**
@@ -33,7 +34,13 @@ export const ESR_TYPE_KEYS = {
  */
 export function findEsr(capacitance, voltage, type = 'general') {
   if (!capacitance || capacitance <= 0 || !voltage || voltage <= 0) return null;
-  const table = ESR_TABLE[type];
+  const baseTable = ESR_TABLE[type];
+  // High-voltage electrolytics (250 V+) have a different ESR range. When the
+  // user enters e.g. 680 uF / 400 V under "general", use the high-voltage
+  // dataset instead of low-voltage rows.
+  const table = voltage >= 250 && type !== 'highVoltage' && Array.isArray(ESR_TABLE.highVoltage)
+    ? ESR_TABLE.highVoltage
+    : baseTable;
   if (!Array.isArray(table) || table.length === 0) return null;
 
   // Сортируем по ёмкости (на случай если в JSON порядок не гарантирован)

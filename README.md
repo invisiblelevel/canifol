@@ -11,7 +11,7 @@
 <p><em>跨平台电子维修工具包 — 计算器、数据表、引脚图、SMD 数据库、BoardView、草图板、RSS、实验电路板（测试版）和 10+ GB 知识库。</em></p>
 
 <p>
-  <a href="https://github.com/invisiblelevel/canifol/releases"><img src="https://img.shields.io/badge/version-1.8.1-blue.svg" alt="Version 1.8.1" /></a>
+  <a href="https://github.com/invisiblelevel/canifol/releases"><img src="https://img.shields.io/badge/version-1.8.2-blue.svg" alt="Version 1.8.2" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Android%20%7C%20Linux-0078D6.svg" alt="Windows, Android, Linux" />
   <a href="https://tauri.app/"><img src="https://img.shields.io/badge/tauri-2-24C8DB.svg" alt="Tauri 2" /></a>
@@ -48,7 +48,12 @@ Canifol is a free toolkit for electronics repair technicians. It combines compon
 
 **Available on Windows, Android and Linux.** The desktop build ships as a standard Windows installer (`.exe`), the mobile build as a standalone Android APK (`.apk`), and the Linux build as `.deb`, `.rpm` and `.AppImage` (auto-built via GitHub Actions). All files are attached to every release.
 
-### What's new in 1.8.1
+### What's new in 1.8.2
+
+- **Voltage divider schematic** — the divider calculator now draws the real circuit: Vin, R1, Vout node, R2 and GND with live resistance/voltage values and the Vout/Vin ratio.
+- **Expanded ESR database** — 5 datasets with high-voltage electrolyte rows: 680 µF 400 V, 1000 µF 400 V, 1500 µF 450 V, 2200 µF 450 V, up to 6800 µF 450 V, plus more 680–22000 µF low-voltage entries. General mode automatically switches to high-voltage data for 250 V+.
+- **LED resistor calculator** — input supply, LED forward voltage, current and number of LEDs in series; get ideal R, nearest E24, actual current, resistor power and recommended power rating, with a live LED schematic.
+- **All-platform release workflow** — one tag push (`v1.8.2`) builds Windows installers, macOS universal DMG/app, Linux deb/rpm/AppImage and Android APK and uploads them to one draft GitHub release.
 
 - **Lamps pinout section** — a new tab in Pinouts with 22 indicator tubes (ИН-1…ИН-19, ИВ-3…ИВ-22) and 28 amplifier tubes (6Н1П…6П45С, EL34, EL84, 12AX7, 6L6GC, KT88, 300B, 2A3, 807). Each lamp has a custom SVG envelope/electrode scheme and a localized pin table.
 - **Resizable workspace** — drag the sidebar edge and the dividers between the firmware left/hex/right panels. Widths are persisted in localStorage.
@@ -124,8 +129,8 @@ Tauri 2 · Svelte 5 (runes) · Rust · Vite · `svelte-pdf-view` · `pcbrepair` 
 
 | Platform | File | How |
 | --- | --- | --- |
-| **Windows** | `Canifol_1.8.1_x64-setup.exe` | Download from [Releases](https://github.com/invisiblelevel/canifol/releases) and run the installer. |
-| **Android** | `Canifol v1.8.1.apk` | Download the APK, allow installation from unknown sources, install. |
+| **Windows** | `Canifol_1.8.2_x64-setup.exe` | Download from [Releases](https://github.com/invisiblelevel/canifol/releases) and run the installer. |
+| **Android** | `Canifol v1.8.2.apk` | Download the APK, allow installation from unknown sources, install. |
 | **Linux** | `.deb`, `.rpm`, `.AppImage` | Download from Releases. For AppImage: `chmod +x` and run. |
 
 ### Build from source
@@ -154,7 +159,12 @@ Canifol — бесплатный инструмент для ремонтник�
 
 **Доступно на Windows, Android и Linux.** Десктопная версия поставляется как обычный установщик (`.exe`), мобильная — как отдельный APK (`.apk`), Linux — как `.deb`, `.rpm` и `.AppImage` (автосборка через GitHub Actions). Все файлы прикрепляются к каждому релизу.
 
-### Что нового в 1.8.1
+### Что нового в 1.8.2
+
+- **Схема делителя напряжения** — калькулятор теперь рисует реальную схему: Vin, R1, узел Vout, R2 и GND с актуальными значениями и коэффициентом Vout/Vin.
+- **Расширенная база ESR** — 5 наборов с высоковольтными электролитами: 680 мкФ 400 В, 1000 мкФ 400 В, 1500 мкФ 450 В, 2200 мкФ 450 В, до 6800 мкФ 450 В, плюс больше номиналов 680–22000 мкФ. Для 250 В+ общий режим сам переключается на высоковольтные данные.
+- **Калькулятор резистора для LED** — напряжение питания, падение на LED, ток и количество LED последовательно; расчёт идеального R, ближайшего E24, фактического тока, мощности и рекомендуемого номинала резистора, со схемой.
+- **Единый релизный workflow** — один тег (`v1.8.2`) собирает установщики Windows, macOS Universal, Linux deb/rpm/AppImage и Android APK в один draft-релиз.
 
 - **Раздел «Лампы»** — новая вкладка в распиновках: 22 индикаторные лампы (ИН-1…ИН-19, ИВ-3…ИВ-22) и 28 усилительных (6Н1П…6П45С, EL34, EL84, 12AX7, 6L6GC, KT88, 300B, 2A3, 807). Для каждой — SVG-схема баллона/электродов и локализованная таблица выводов.
 - **Ресайз интерфейса** — тянущиеся границы сайдбара и панелей «Прошивок»; ширины запоминаются.
@@ -221,8 +231,8 @@ Tauri 2 · Svelte 5 (руны) · Rust · Vite · `svelte-pdf-view` · `pcbrepai
 
 | Платформа | Файл | Как установить |
 | --- | --- | --- |
-| **Windows** | `Canifol_1.8.1_x64-setup.exe` | Скачать из [Releases](https://github.com/invisiblelevel/canifol/releases) и запустить установщик. |
-| **Android** | `Canifol v1.8.1.apk` | Скачать APK, разрешить установку из неизвестных источников, установить. |
+| **Windows** | `Canifol_1.8.2_x64-setup.exe` | Скачать из [Releases](https://github.com/invisiblelevel/canifol/releases) и запустить установщик. |
+| **Android** | `Canifol v1.8.2.apk` | Скачать APK, разрешить установку из неизвестных источников, установить. |
 | **Linux** | `.deb`, `.rpm`, `.AppImage` | Скачать из Releases. Для AppImage: `chmod +x` и запустить. |
 
 ### Сборка из исходников
@@ -251,7 +261,12 @@ Canifol 是一款免费的电子维修技术人员工具。内置元器件计算
 
 **支持 Windows、Android 和 Linux。** 桌面版为标准 Windows 安装程序 (`.exe`)，移动版为独立的 Android APK (`.apk`)，Linux 版为 `.deb`、`.rpm` 和 `.AppImage`（通过 GitHub Actions 自动构建）。所有文件均附在每次发布中。
 
-### 1.8.1 新功能与修复
+### 1.8.2 新功能与修复
+
+- **分压器原理图** — 分压计算器现在绘制实际电路：Vin、R1、Vout 节点、R2、GND，并实时显示电阻/电压值和 Vout/Vin 比例。
+- **扩展 ESR 数据库** — 5 组数据，新增高压电解电容：680 µF 400 V、1000 µF 400 V、1500 µF 450 V、2200 µF 450 V，最高 6800 µF 450 V，并扩展 680–22000 µF 低压规格。250 V 以上自动使用高压数据。
+- **LED 限流电阻计算器** — 输入电源电压、LED 正向压降、电流和串联数量，得到理论 R、最近 E24、实际电流、功率及推荐电阻功率，并显示 LED 原理图。
+- **全平台发布 workflow** — 推送一个 `v1.8.2` 标签即可构建 Windows 安装程序、macOS Universal、Linux deb/rpm/AppImage 和 Android APK，并上传到同一个 draft release。
 
 - **电子管引脚图** — 引脚图新增“电子管”标签：22 个指示管（ИН-1…ИН-19、ИВ-3…ИВ-22）和 28 个放大管（6Н1П…6П45С、EL34、EL84、12AX7、6L6GC、KT88、300B、2A3、807）。每个电子管都有 SVG 管壳/电极示意图和本地化引脚表。
 - **可调整界面** — 可拖动侧边栏和固件页面三栏之间的分隔条，宽度会保存。
@@ -318,8 +333,8 @@ Tauri 2 · Svelte 5 (runes) · Rust · Vite · `svelte-pdf-view` · `pcbrepair` 
 
 | 平台 | 文件 | 安装方法 |
 | --- | --- | --- |
-| **Windows** | `Canifol_1.8.1_x64-setup.exe` | 从 [Releases](https://github.com/invisiblelevel/canifol/releases) 下载并运行安装程序。 |
-| **Android** | `Canifol v1.8.1.apk` | 下载 APK，允许从未知来源安装，然后安装。 |
+| **Windows** | `Canifol_1.8.2_x64-setup.exe` | 从 [Releases](https://github.com/invisiblelevel/canifol/releases) 下载并运行安装程序。 |
+| **Android** | `Canifol v1.8.2.apk` | 下载 APK，允许从未知来源安装，然后安装。 |
 | **Linux** | `.deb`、`.rpm`、`.AppImage` | 从 Releases 下载。AppImage 需 `chmod +x` 后运行。 |
 
 ### 从源码构建

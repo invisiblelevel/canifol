@@ -17,14 +17,15 @@
   let measuredInput = $state('');    // Ом
 
   // --- Пресеты ---
-  const capPresets = [1, 10, 47, 100, 220, 470, 1000, 2200, 4700];
-  const voltPresets = [6.3, 10, 16, 25, 35, 50, 63, 100];
+  const capPresets = [1, 10, 47, 100, 220, 470, 680, 1000, 1500, 2200, 3300, 4700, 6800, 10000, 15000, 22000];
+  const voltPresets = [6.3, 10, 16, 25, 35, 50, 63, 100, 160, 200, 250, 400, 450];
 
   const typeOptions = $derived([
     { value: 'general',  label: L.esrTypeGeneral },
     { value: 'lowEsr',   label: L.esrTypeLowEsr },
     { value: 'audio',    label: L.esrTypeAudio },
-    { value: 'highTemp', label: L.esrTypeHighTemp }
+    { value: 'highTemp', label: L.esrTypeHighTemp },
+    { value: 'highVoltage', label: L.esrTypeHighVoltage }
   ]);
 
   // --- Расчёт ---

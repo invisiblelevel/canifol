@@ -4,6 +4,7 @@ import OhmLaw from './OhmLaw.svelte';
 import Connections from './Connections.svelte';
 import VoltageDivider from './VoltageDivider.svelte';
 import ResistorPick from './ResistorPick.svelte';
+import LedResistor from './LedResistor.svelte';
 
 export const RESISTOR_CALCULATORS = [
   { id: 'smd',         component: SmdCode },
@@ -11,5 +12,6 @@ export const RESISTOR_CALCULATORS = [
   { id: 'ohm',         component: OhmLaw },
   { id: 'connections', component: Connections },
   { id: 'divider',     component: VoltageDivider },
-  { id: 'pick',        component: ResistorPick }
+  { id: 'pick',        component: ResistorPick },
+  { id: 'led',         component: LedResistor }
 ];

@@ -8,7 +8,8 @@ export const calculators = {
       "ohm": "Закон Ома",
       "connections": "Соединения",
       "divider": "Делитель",
-      "pick": "Подбор"
+      "pick": "Подбор",
+      "led": "LED-резистор"
     },
     "labels": {
       "smd": "SMD-код",
@@ -58,7 +59,16 @@ export const calculators = {
       "nearestE24": "Ближайшие E24",
       "warnPowerHigh": "Мощность больше 5 Вт — нужен мощный резистор",
       "warnCurrentHigh": "Ток больше 1 А — проверь проводники",
-      "about": "Описание"
+      "about": "Описание",
+      "ledSupply": "Напряжение питания, В",
+      "ledForward": "Падение на LED, В",
+      "ledCurrent": "Ток LED, мА",
+      "ledCount": "LED последовательно",
+      "ledIdealR": "Идеальное R",
+      "ledNearestE24": "Ближайшее E24",
+      "ledActualCurrent": "Фактический ток",
+      "ledPower": "Мощность резистора",
+      "ledInvalid": "Питание должно быть больше суммарного падения на светодиодах."
     }
   },
   "capacitors": {
@@ -112,6 +122,7 @@ export const calculators = {
       "esrTypeLowEsr": "Low-ESR (для импульсных БП)",
       "esrTypeAudio": "Аудио (звуковой тракт)",
       "esrTypeHighTemp": "Высокотемпературный (105 °C+)",
+      "esrTypeHighVoltage": "Высоковольтный (250 В+, 400/450 В)",
       "esrPresetsCap": "Быстрый выбор ёмкости",
       "esrPresetsVolt": "Напряжение",
       "esrRange": "Норма ESR",

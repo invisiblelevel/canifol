@@ -5,6 +5,7 @@
   import { getStrings } from '../../strings.svelte.js';
   import { solveVoltageDivider, formatVoltage } from '../../utils/formulas.js';
   import { formatOhm } from '../../utils/resistorCodes.js';
+  import VoltageDividerScheme from '../../components/VoltageDividerScheme.svelte';
 
   const strings = $derived(getStrings());
 
@@ -68,6 +69,7 @@
 </script>
 
 <div class="divider">
+  <div class="divider-layout">
   <div class="fields">
     <div class="field-row">
       <div class="field-row__input"><Input bind:value={uinStr} label={strings.resistors.labels.uin} placeholder="12" inputmode="decimal" computed={computed.uin} /></div>
@@ -85,6 +87,8 @@
       <div class="field-row__input"><Input bind:value={r2Str} label="R2" placeholder="470" inputmode="decimal" computed={computed.r2} /></div>
       <Select bind:value={r2Unit} options={ohmUnits} compact />
     </div>
+  </div>
+  <VoltageDividerScheme {uin} {uout} {r1} {r2} />
   </div>
 
   <div class="status status--{statusKind}">{statusText}</div>
@@ -108,6 +112,8 @@
 
 <style>
   .divider { display: flex; flex-direction: column; gap: var(--space-4); }
+  .divider-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(230px, 0.85fr); gap: var(--space-4); align-items: center; }
+  @media (max-width: 720px) { .divider-layout { grid-template-columns: 1fr; } }
   .fields { display: flex; flex-direction: column; gap: var(--space-3); }
   .field-row { display: flex; gap: var(--space-2); align-items: flex-end; }
   .field-row__input { flex: 1; }

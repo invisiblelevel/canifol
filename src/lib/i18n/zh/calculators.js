@@ -8,7 +8,8 @@ export const calculators = {
       "ohm": "欧姆定律",
       "connections": "连接",
       "divider": "分压器",
-      "pick": "选型"
+      "pick": "选型",
+      "led": "LED 电阻"
     },
     "labels": {
       "smd": "SMD 代码",
@@ -58,7 +59,16 @@ export const calculators = {
       "nearestE24": "最近的 E24 值",
       "warnPowerHigh": "功率大于 5 W — 需使用大功率电阻",
       "warnCurrentHigh": "电流大于 1 A — 请检查导线",
-      "about": "说明"
+      "about": "说明",
+      "ledSupply": "电源电压，V",
+      "ledForward": "LED 正向压降，V",
+      "ledCurrent": "LED 电流，mA",
+      "ledCount": "串联 LED 数量",
+      "ledIdealR": "理论电阻",
+      "ledNearestE24": "最近 E24",
+      "ledActualCurrent": "实际电流",
+      "ledPower": "电阻功率",
+      "ledInvalid": "电源电压必须大于 LED 总正向压降。"
     }
   },
   "capacitors": {
@@ -112,6 +122,7 @@ export const calculators = {
       "esrTypeLowEsr": "低 ESR（开关电源用）",
       "esrTypeAudio": "音频（信号路径）",
       "esrTypeHighTemp": "耐高温（105 °C+）",
+      "esrTypeHighVoltage": "高压（250 V+，400/450 V）",
       "esrPresetsCap": "快速选择容量",
       "esrPresetsVolt": "电压",
       "esrRange": "ESR 正常范围",

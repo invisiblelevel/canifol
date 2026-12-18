@@ -1,0 +1,194 @@
+name: Build All Platforms Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  build-desktop:
+    name: Desktop (${{ matrix.name }})
+    runs-on: ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            platform: windows-latest
+            args: ''
+            targets: ''
+          - name: macOS
+            platform: macos-latest
+            args: '--target universal-apple-darwin'
+            targets: 'aarch64-apple-darwin,x86_64-apple-darwin'
+          - name: Linux
+            platform: ubuntu-22.04
+            args: ''
+            targets: ''
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Linux dependencies
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            patchelf \
+            libgtk-3-dev
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: 'npm'
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.targets }}
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+
+      - name: Install frontend dependencies
+        run: npm install
+
+      - name: Build and upload to draft release
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DIGIKEY_CLIENT_ID: ${{ secrets.DIGIKEY_CLIENT_ID }}
+          DIGIKEY_CLIENT_SECRET: ${{ secrets.DIGIKEY_CLIENT_SECRET }}
+          ELEMENT14_API_KEY: ${{ secrets.ELEMENT14_API_KEY }}
+          TME_TOKEN: ${{ secrets.TME_TOKEN }}
+          TME_SECRET: ${{ secrets.TME_SECRET }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: 'Canifol ${{ github.ref_name }}'
+          releaseDraft: true
+          prerelease: false
+          args: ${{ matrix.args }}
+          releaseBody: |
+            **Canifol 1.8.2**
+
+            **Calculators**
+            - Voltage divider now draws a live SVG schematic (Vin, R1, Vout, R2, GND).
+            - Expanded capacitor ESR database with 400/450 V high-voltage electrolytes (680 uF 400 V, 1000 uF 400 V, 1500 uF 450 V, up to 6800 uF 450 V).
+            - New LED series-resistor calculator: E24 resistor, actual current, power rating and schematic.
+            - High-voltage ESR type and presets up to 450 V.
+
+            **Firmware / Dumps**
+            - Lossless BIN/RAW, Intel HEX, Motorola S-record and UF2 converter with read-back verification.
+            - UEFI/AMI BIOS capsule extraction to raw payload.
+            - Byte editing, region operations, ME wizard, backups, external tool runner and diff.
+
+            **Lamps pinouts**
+            - 22 indicator tubes and 28 amplifier tubes with SVG schemes, key/pin-1 marker and localized pin tables.
+
+            **Bench Mode**
+            - Fixed adding ICs (canvas renderer crash on chips), resize smearing and state-update loops.
+            - Selecting a part opens Inspector; live parameter edits; resistor color bands update immediately.
+
+            **Downloads:**
+            - Windows: `.exe` / `.msi`
+            - macOS: universal `.dmg` / `.app`
+            - Linux: `.deb`, `.rpm`, `.AppImage`
+            - Android: `.apk`
+
+  build-android:
+    name: Android APK
+    runs-on: ubuntu-latest
+    needs: build-desktop
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: 'npm'
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android platform and NDK
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platform-tools" "platforms;android-37" "build-tools;37.0.0" "ndk;27.0.12077973"
+          echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/27.0.12077973" >> "$GITHUB_ENV"
+          echo "NDK_HOME=$ANDROID_SDK_ROOT/ndk/27.0.12077973" >> "$GITHUB_ENV"
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+
+      - name: Install frontend dependencies
+        run: npm install
+
+      - name: Generate Android project
+        run: npm run tauri android init
+
+      - name: Configure CI signing key
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload-keystore.jks"
+            echo "password=$ANDROID_KEYSTORE_PASSWORD" > src-tauri/gen/android/keystore.properties
+            echo "keyAlias=${ANDROID_KEY_ALIAS:-upload}" >> src-tauri/gen/android/keystore.properties
+            echo "storeFile=$RUNNER_TEMP/upload-keystore.jks" >> src-tauri/gen/android/keystore.properties
+          else
+            keytool -genkeypair -v -keystore "$RUNNER_TEMP/upload-keystore.jks" \
+              -alias upload -storepass android -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Canifol CI, O=Canifol, C=UA"
+            printf 'password=android\nkeyAlias=upload\nstoreFile=%s\n' "$RUNNER_TEMP/upload-keystore.jks" > src-tauri/gen/android/keystore.properties
+          fi
+
+      - name: Build release APK
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DIGIKEY_CLIENT_ID: ${{ secrets.DIGIKEY_CLIENT_ID }}
+          DIGIKEY_CLIENT_SECRET: ${{ secrets.DIGIKEY_CLIENT_SECRET }}
+          ELEMENT14_API_KEY: ${{ secrets.ELEMENT14_API_KEY }}
+          TME_TOKEN: ${{ secrets.TME_TOKEN }}
+          TME_SECRET: ${{ secrets.TME_SECRET }}
+        run: npm run tauri android build -- --apk
+
+      - name: Upload APK to draft release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          APK=$(find src-tauri/gen/android/app/build/outputs/apk -name '*.apk' | head -n 1)
+          if [ -z "$APK" ]; then echo "APK not found"; exit 1; fi
+          ls -lh "$APK"
+          gh release upload "${{ github.ref_name }}" "$APK" --clobber
+
