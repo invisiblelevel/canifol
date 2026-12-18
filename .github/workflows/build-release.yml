@@ -112,6 +112,9 @@ jobs:
     name: Android APK
     runs-on: ubuntu-latest
     needs: build-desktop
+    env:
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+      ANDROID_HOME: /usr/local/lib/android/sdk
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -128,15 +131,19 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install Android platform and NDK
         run: |
-          yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager "platform-tools" "platforms;android-37" "build-tools;37.0.0" "ndk;27.0.12077973"
-          echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/27.0.12077973" >> "$GITHUB_ENV"
-          echo "NDK_HOME=$ANDROID_SDK_ROOT/ndk/27.0.12077973" >> "$GITHUB_ENV"
+          # setup-android@v3 is broken with the runner's cmdline-tools 16:
+          # it tries to install the removed "tools" package. Use the SDK that
+          # is already preinstalled on ubuntu-latest and its own sdkmanager.
+          SDKMANAGER=$(find "$ANDROID_SDK_ROOT/cmdline-tools" -maxdepth 3 -type f -name sdkmanager | sort -V | tail -n 1)
+          test -n "$SDKMANAGER"
+          echo "Using $SDKMANAGER"
+          "$SDKMANAGER" --version
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platform-tools" "platforms;android-37.0" "build-tools;36.0.0" "ndk;30.0.16248370"
+          echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/30.0.16248370" >> "$GITHUB_ENV"
+          echo "NDK_HOME=$ANDROID_SDK_ROOT/ndk/30.0.16248370" >> "$GITHUB_ENV"
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
@@ -167,7 +174,7 @@ jobs:
             echo "storeFile=$RUNNER_TEMP/upload-keystore.jks" >> src-tauri/gen/android/keystore.properties
           else
             keytool -genkeypair -v -keystore "$RUNNER_TEMP/upload-keystore.jks" \
-              -alias upload -storepass android -keypass android \
+              -storetype JKS -alias upload -storepass android -keypass android \
               -keyalg RSA -keysize 2048 -validity 10000 \
               -dname "CN=Canifol CI, O=Canifol, C=UA"
             printf 'password=android\nkeyAlias=upload\nstoreFile=%s\n' "$RUNNER_TEMP/upload-keystore.jks" > src-tauri/gen/android/keystore.properties
@@ -191,4 +198,3 @@ jobs:
           if [ -z "$APK" ]; then echo "APK not found"; exit 1; fi
           ls -lh "$APK"
           gh release upload "${{ github.ref_name }}" "$APK" --clobber
-
