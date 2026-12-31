@@ -5,6 +5,7 @@
   import SupportModal from './lib/components/SupportModal.svelte';
   import BenchMode from './lib/bench/BenchMode.svelte';
   import FirmwareMode from './lib/firmware/FirmwareMode.svelte';
+  import PostCodesView from './lib/postcodes/PostCodesView.svelte';
   import { navStore } from './lib/stores/navigation.svelte.js';
   import { detectSystemLocale } from './lib/stores/locale.svelte.js';
   import SketchView from './lib/views/SketchView.svelte';
@@ -39,6 +40,7 @@
     pinouts:    PinoutsView,
     smd:        SmdSearchView,
     boardview:  BoardViewView,
+    postcodes:  PostCodesView,
     database:   DatabaseView,
     guides:     GuidesView
   };
@@ -83,6 +85,8 @@
       <SmdSearchView />
     {:else if currentView === BoardViewView}
       <BoardViewView />
+    {:else if currentView === PostCodesView}
+      <PostCodesView />
     {:else if currentView === DatabaseView}
       <DatabaseView />
     {:else if currentView === GuidesView}

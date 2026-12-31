@@ -9,6 +9,7 @@ import { favorites } from './favorites.js';
 import { guides } from './guides.js';
 import { sketch } from './sketch.js';
 import { bench } from './bench.js';
+import { postcodes } from './postcodes.js';
 
 export const ru = {
   ...common,
@@ -21,5 +22,6 @@ export const ru = {
   ...favorites,
   ...guides,
   ...sketch,
-  ...bench
+  ...bench,
+  ...postcodes
 };

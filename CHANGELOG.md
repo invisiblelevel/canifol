@@ -2,6 +2,27 @@
 
 A short, human-readable list of what changed.
 
+## 1.9.0 — POST Codes
+
+**New section: POST Codes**
+
+- Desktop motherboards and laptops → manufacturer → model/family → code.
+- **307 codes · 14 models · 10 manufacturers/BIOS vendors**.
+- **Lenovo Smart-Beep** (204 ThinkStation + ThinkPad codes, lenigma MIT) with real **FSK audio playback** — 18 tone sounds, START/STOP framing and checksum, not just a beep count.
+- Classic Lenovo/ThinkPad beep codes, AMI/Award/Phoenix BIOS beeps.
+- Desktop **Q-LED / Debug LED**: ASUS, MSI, Gigabyte.
+- Laptop **LED blink codes**: Dell Latitude amber/white, HP Caps Lock/Num Lock and major.minor, MSI battery LED (community), ASUS ROG/TUF/VivoBook LED (community, explicitly unverified).
+- Search across all platforms, category filters, severity and confidence badges, repair steps and source links.
+- SVG signal visual: motherboard/laptop, Q-LED indicators, 7-segment POST display and LED animation.
+- Audio is synthesised locally with Web Audio API; LED sequences play as timed animation. Stop button cancels everything.
+- Localised RU/EN/ZH.
+
+**Documentation & landing**
+
+- README now features the POST Codes section, new screenshot and updated feature map in English/Russian/Chinese.
+- Landing page screenshots refreshed: BoardView, POST Codes and Datasheet PDF viewer; feature cards now include BoardView, Firmware Lab, POST Codes and Breadboard Mode.
+- Version 1.9.0 in package.json, lock files, Cargo, tauri.conf and About.
+
 ## 1.8.2 — Calculators & all-platform releases
 
 **New**

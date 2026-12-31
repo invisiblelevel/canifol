@@ -129,7 +129,12 @@ jobs:
           prerelease: false
           args: ${{ matrix.args }}
           releaseBody: |
-            **Canifol 1.8.2**
+            **Canifol 1.9.0**
+
+            **POST Codes (NEW)**
+            - Desktop motherboards and laptops → manufacturer → model → 307 codes.
+            - Lenovo Smart-Beep FSK audio playback (204 workstation/ThinkPad codes), classic beep tones, Dell amber/white LED, HP Caps Lock / major.minor, ASUS/MSI/Gigabyte Q-LED / Debug LED, AMI/Award/Phoenix beeps.
+            - Search, severity/category filters, repair steps, confidence badges and source links.
 
             **Calculators**
             - Voltage divider now draws a live SVG schematic (Vin, R1, Vout, R2, GND).

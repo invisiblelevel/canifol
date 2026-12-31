@@ -10,7 +10,7 @@ export const common = {
     smd: 'SMD Codes',
     boardview: 'BoardView',
     database: 'Database',
-    guides: 'RSS'
+    guides: 'RSS', postcodes: 'POST Codes'
   },
   common: {
     comingSoon: 'Calculator coming soon',

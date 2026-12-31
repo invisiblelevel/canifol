@@ -8,7 +8,7 @@ export const common = {
     bms: 'BMS', transistors: '晶体管', datasheets: '数据表',
     pinouts: '引脚图', smd: 'SMD 代码', boardview: '主板视图',
     database: '数据库',
-    guides: '视频'
+    guides: '视频', postcodes: 'POST 代码'
   },
   common: {
     comingSoon: '计算器即将推出',

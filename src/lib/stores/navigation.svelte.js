@@ -1,4 +1,4 @@
-import { Zap, Battery, Cable, FileText, CircuitBoard, Cpu, Network, ScanLine, Layers, Star, Database, BookOpen, Pencil } from '@lucide/svelte';
+import { Zap, Battery, Cable, FileText, CircuitBoard, Cpu, Network, ScanLine, Layers, Star, Database, BookOpen, Pencil, Activity } from '@lucide/svelte';
 import { localeStore } from './locale.svelte.js';
 
 // Только id + иконка. Локализация — в Tabs.svelte (strings.sections.*).
@@ -14,6 +14,7 @@ export const SECTIONS = [
   { id: 'pinouts',     icon: Network },
   { id: 'smd',         icon: ScanLine },
   { id: 'boardview',   icon: Layers },
+  { id: 'postcodes',   icon: Activity },
   { id: 'database',    icon: Database },
   { id: 'guides',      icon: BookOpen }
 ];
