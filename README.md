@@ -98,7 +98,7 @@ Most repair utilities do one thing. Canifol puts the tools you reach for **durin
 | --- | --- |
 | **BoardView** | 20+ formats: FZ/CAE, XZZ PCB, TVW, Test_Link BRD/BV/BVR/CST, KiCad, EAGLE, EasyEDA, IPC-D-356 and more. Layers, copper, pads, vias, net highlight, component search, ratsnest, zoom/pan/pinch. |
 | **Firmware / Dumps** | Intel Flash Descriptor regions, signature scan, 4 KB hex pages, byte edits, fill/replace/swap/pad, ME wizard, SHA-256 backups + restore, binary diff, external tools. Converter: BIN/RAW ↔ Intel HEX ↔ Motorola S-record ↔ UF2 plus UEFI/AMI capsule extraction. |
-| **Dump Analyzers** | Auto-detect eMMC/UFS EXT_CSD health, SPI NAND layout and bad blocks, DDR4/DDR5 SPD, SATA/NVMe SMART reports, USB descriptors, PCI config space, Saleae/sigrok I2C/SPI/UART CSV and JEDEC ID lookup. |
+| **Dump Analyzers** | Auto-detect eMMC/UFS CID/CSD/EXT_CSD health, SPI NAND layout and bad blocks, DDR4/DDR5 SPD, SATA/NVMe SMART reports, USB descriptors, PCI config space, Saleae/sigrok I2C/SPI/UART CSV and JEDEC ID lookup. |
 | **POST Codes** | Two platforms (desktop motherboards / laptops) → manufacturer → model → 307 codes. Lenovo ThinkStation/ThinkPad Smart-Beep with real FSK audio playback, classic beep codes, Dell amber/white LED, HP Caps Lock and major.minor, ASUS/MSI/Gigabyte Q-LED / Debug LED, AMI/Award/Phoenix beeps. Search, categories, confidence badges, sources and repair steps. |
 | **Datasheets** | Search DigiKey, LCSC, Farnell and TME; cached PDFs; favourite PDFs offline; built-in reader; copy to any folder. |
 | **Breadboard Mode** | PSU 0–30 V with current limit, UT33A+ multimeter (DC V, AC V, Ω, continuity, diode, capacitance), draggable probes, 16 parts, 150+ ICs, presets, Inspector, live colors and faults. |
@@ -155,7 +155,7 @@ Copy `src-tauri/.env.example` to `src-tauri/.env` to add datasheet API keys. Pus
 | --- | --- |
 | **BoardView** | 20+ форматов: FZ/CAE, XZZ PCB, TVW, Test_Link BRD/BV/BVR/CST, KiCad, EAGLE, EasyEDA, IPC-D-356 и другие. Слои, медь, площадки, виа, подсветка цепей, поиск компонентов, ratsnest, зум/панорамирование/пинч. |
 | **Прошивки / Дампы** | Регионы Intel Flash Descriptor, поиск сигнатур, hex по 4 КБ, правка байтов, fill/replace/swap/pad, мастер ME, бэкапы SHA-256 + восстановление, diff, внешние утилиты. Конвертер: BIN/RAW ↔ Intel HEX ↔ Motorola S-record ↔ UF2 и распаковка UEFI/AMI-капсул. |
-| **Анализаторы дампов** | Автоопределение eMMC/UFS EXT_CSD health, SPI NAND layout и bad blocks, DDR4/DDR5 SPD, SATA/NVMe SMART, USB descriptors, PCI config space, I2C/SPI/UART CSV Saleae/sigrok и поиск по JEDEC ID. |
+| **Анализаторы дампов** | Автоопределение eMMC/UFS CID/CSD/EXT_CSD health, SPI NAND layout и bad blocks, DDR4/DDR5 SPD, SATA/NVMe SMART, USB descriptors, PCI config space, I2C/SPI/UART CSV Saleae/sigrok и поиск по JEDEC ID. |
 | **POST-коды** | Две платформы (настольные платы / ноутбуки) → производитель → модель → 307 кодов. Lenovo ThinkStation/ThinkPad Smart-Beep с реальным FSK-звуком, классические beep-коды, Dell amber/white, HP Caps Lock и major.minor, ASUS/MSI/Gigabyte Q-LED / Debug LED, AMI/Award/Phoenix. Поиск, категории, метки достоверности, источники и действия. |
 | **Даташиты** | Поиск DigiKey, LCSC, Farnell, TME; кэш PDF; избранные PDF офлайн; встроенный просмотрщик; сохранение в любую папку. |
 | **Макетный режим** | БП 0–30 В с ограничением тока, UT33A+ (DC V, AC V, Ω, прозвонка, диод, ёмкость), перетаскиваемые щупы, 16 деталей, 150+ ИС, пресеты, Inspector, живая индикация и faults. |
@@ -212,7 +212,7 @@ npm run tauri android build -- --apk # APK Android
 | --- | --- |
 | **BoardView** | 支持 20+ 种格式：FZ/CAE、XZZ PCB、TVW、Test_Link BRD/BV/BVR/CST、KiCad、EAGLE、EasyEDA、IPC-D-356 等。图层、铜箔、焊盘、过孔、网络高亮、元件搜索、飞线、缩放/平移/双指缩放。 |
 | **固件 / 转储** | Intel Flash Descriptor 区域、签名扫描、4 KB Hex 分页、字节编辑、fill/replace/swap/pad、ME 向导、SHA-256 备份与恢复、diff、外部工具。转换器：BIN/RAW ↔ Intel HEX ↔ Motorola S-record ↔ UF2，并可解包 UEFI/AMI BIOS 胶囊。 |
-| **转储分析器** | 自动识别 eMMC/UFS EXT_CSD 健康、SPI NAND 布局和坏块、DDR4/DDR5 SPD、SATA/NVMe SMART、USB 描述符、PCI 配置空间、Saleae/sigrok I2C/SPI/UART CSV 和 JEDEC ID 查询。 |
+| **转储分析器** | 自动识别 eMMC/UFS CID/CSD/EXT_CSD 健康、SPI NAND 布局和坏块、DDR4/DDR5 SPD、SATA/NVMe SMART、USB 描述符、PCI 配置空间、Saleae/sigrok I2C/SPI/UART CSV 和 JEDEC ID 查询。 |
 | **POST 代码** | 两个平台（台式主板 / 笔记本）→ 厂商 → 型号 → 307 个代码。Lenovo ThinkStation/ThinkPad Smart-Beep 真实 FSK 音频、经典蜂鸣、Dell amber/white LED、HP Caps Lock 和 major.minor、ASUS/MSI/Gigabyte Q-LED / Debug LED、AMI/Award/Phoenix。搜索、分类、可信度标记、来源和维修步骤。 |
 | **数据表** | 搜索 DigiKey、LCSC、Farnell、TME；离线 PDF 缓存；收藏 PDF；内置阅读器；保存到任意文件夹。 |
 | **实验电路板** | 0–30 V 限流电源、UT33A+ 万用表（DC V、AC V、Ω、通断、二极管、电容）、可拖动探针、16 种元件、150+ 行为级 IC、预设、Inspector、实时状态和故障。 |
@@ -224,7 +224,7 @@ npm run tauri android build -- --apk # APK Android
 
 ### 1.9.1 新功能
 
-- **固件转储分析器** — 自动识别 eMMC/UFS EXT_CSD 健康、SPI NAND 布局/坏块、DDR4/DDR5 SPD、SATA/NVMe SMART、USB/PCI 描述符、逻辑分析 CSV（I2C、SPI、UART）和 JEDEC ID 查询。Firmware Lab 在独立的“分析器”窗口中显示结果。
+- **固件转储分析器** — 自动识别 eMMC/UFS CID/CSD/EXT_CSD 健康、SPI NAND 布局/坏块、DDR4/DDR5 SPD、SATA/NVMe SMART、USB/PCI 描述符、逻辑分析 CSV（I2C、SPI、UART）和 JEDEC ID 查询。Firmware Lab 在独立的“分析器”窗口中显示结果。
 - **POST 代码** — 台式主板和笔记本、厂商、型号、307 个诊断代码，包含处理步骤和来源链接。Lenovo Smart-Beep、蜂鸣模式和 LED 序列可直接在应用中播放；Q-LED / Debug LED 可视化显示。
 - **分压器原理图** — Vin、R1、Vout、R2、GND，实时显示数值和分压比。
 - **扩展 ESR 数据库** — 新增 400/450 V 高压电解电容：680 µF 400 V、1000 µF 400 V、1500–6800 µF 450 V，以及更多低压规格。

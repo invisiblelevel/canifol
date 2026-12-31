@@ -136,6 +136,36 @@ fn analyze_emmc(data: &[u8], size: u64) -> Option<DumpAnalysis> {
     Some(a)
 }
 
+fn analyze_emmc_id(data: &[u8]) -> Option<DumpAnalysis> {
+    if data.len() != 16 { return None; }
+    let mid = match data[0] { 0x15=>"Samsung", 0x45=>"SanDisk", 0x90=>"SK Hynix", 0x11=>"Toshiba/Kioxia", 0x2C=>"Micron", 0x13=>"Micron", 0x70=>"Kingston", _=>"Unknown" };
+    let pnm = ascii(&data[2..8]);
+    let readable = data[2..8].iter().filter(|b| (0x20..=0x7E).contains(*b)).count() >= 4;
+    if readable && data[0] != 0 {
+        let mut a = DumpAnalysis::new("emmc_cid", "eMMC CID", "16-byte CID register")
+            .e("Manufacturer", format!("{} (0x{:02X})", mid, data[0]))
+            .e("OEM / application ID", format!("0x{:02X}", data[1]))
+            .e("Product name", pnm).e("Product revision", format!("{}.{}", data[8] >> 4, data[8] & 0x0F))
+            .e("Serial number", format!("0x{:08X}", le32(data, 9)))
+            .e("Manufacturing date (raw)", format!("0x{:02X}{:02X}", data[13], data[14]))
+            .e("CRC7", format!("0x{:02X}", data[15] >> 1));
+        a.warnings.push("Поля MDT/CRC показаны как есть; проверь дату по маркировке чипа, если дата выглядит странно.".into());
+        return Some(a);
+    }
+    let structure = data[0] >> 6;
+    let read_bl_len = (data[5] & 0x0F) as u32;
+    let c_size = (((data[6] & 0x03) as u32) << 10) | ((data[7] as u32) << 2) | ((data[8] as u32) >> 6);
+    let cap = if structure == 1 { (c_size as u64 + 1) * 512 * 1024 } else if structure == 0 { (c_size as u64 + 1) * (1u64 << (read_bl_len + 2)) } else { 0 };
+    let mut a = DumpAnalysis::new("emmc_csd", "eMMC CSD", "16-byte CSD register")
+        .e("CSD structure", structure.to_string()).e("TAAC / NSAC", format!("0x{:02X} / 0x{:02X}", data[1], data[2]))
+        .e("TRAN_SPEED", format!("0x{:02X}", data[3])).e("CCC", format!("0x{:04X}", le16(data, 4)))
+        .e("READ_BL_LEN", format!("{} ({} B)", read_bl_len, 1u64 << read_bl_len.min(20)))
+        .e("C_SIZE", c_size.to_string())
+        .e("Capacity estimate", if cap > 0 { format!("{:.1} MiB", cap as f64/1048576.0) } else { "определяется через EXT_CSD".into() });
+    a.warnings.push("CSD-регистр частично декодирован; для точной ёмкости и health используй EXT_CSD.".into());
+    Some(a)
+}
+
 fn analyze_spd(data: &[u8]) -> Option<DumpAnalysis> {
     if data.len() < 256 { return None; }
     let typ = data[2];
@@ -336,6 +366,7 @@ pub async fn analyze_firmware_dump(path: String) -> Result<Vec<DumpAnalysis>, St
         } else {
             if let Some(a) = analyze_spd(&data) { out.push(a); }
             if let Some(a) = analyze_emmc(&data, size) { out.push(a); }
+            if let Some(a) = analyze_emmc_id(&data) { out.push(a); }
             if let Some(a) = analyze_usb(&data) { out.push(a); }
             if let Some(a) = analyze_pci(&data) { out.push(a); }
             if let Some(a) = analyze_nand(&data, size) { out.push(a); }

@@ -6,7 +6,7 @@ A short, human-readable list of what changed.
 
 **Firmware Lab analyzers (new)**
 
-- **eMMC / UFS health** — parses a raw 512-byte EXT_CSD dump: capacity from `SEC_COUNT`, serial, device type, power class, Pre-EOL info, life-time estimates for type A/B, boot and RPMB partition sizes. UFS health text reports are parsed for health/life/error lines.
+- **eMMC / UFS health** — parses 16-byte CID/CSD registers and raw 512-byte EXT_CSD dumps: capacity from `SEC_COUNT`, serial, device type, power class, Pre-EOL info, life-time estimates for type A/B, boot and RPMB partition sizes. UFS health text reports are parsed for health/life/error lines.
 - **SPI NAND dump analyzer** — JEDEC ID, vendor, model, capacity, page size + OOB, pages per block, erase block, block count, bad-block markers from spare area and erased-block heuristic when OOB is absent.
 - **DDR4 / DDR5 SPD** — memory and module type, SDRAM density, tCK/speed estimate, module/DRAM manufacturer IDs, part number, serial and manufacturing date. DDR5 is labelled as a basic decode because its field map is revision-dependent.
 - **SATA / NVMe SMART** — parses smartctl / nvme-cli text: health result, critical warning, temperature, available spare, percentage used, data units read/written, power-on hours and attribute table.

@@ -132,7 +132,7 @@ jobs:
             **Canifol 1.9.1**
 
             **Firmware / Dump Analyzers (NEW)**
-            - **eMMC / UFS health** — EXT_CSD: capacity, serial, power class, Pre-EOL, life-time estimates for type A/B, boot and RPMB partition sizes.
+            - **eMMC / UFS health** — CID/CSD and EXT_CSD: manufacturer, product name, serial, capacity, power class, Pre-EOL, life-time estimates for type A/B, boot and RPMB partition sizes; UFS health text reports.
             - **SPI NAND dump analyzer** — JEDEC ID, vendor/model, capacity, page + OOB, pages/block, erase block, bad-block markers and erased-block scan.
             - **DDR4 / DDR5 SPD** — memory type, module type, density, tCK/speed estimate, module and DRAM manufacturer IDs, part number, serial and manufacturing date.
             - **SATA / NVMe SMART** — health result, critical warning, temperature, spare, percentage used, data units read/written, power-on hours and attributes.
