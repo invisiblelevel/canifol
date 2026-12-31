@@ -132,27 +132,17 @@ jobs:
             **Canifol 1.9.0**
 
             **POST Codes (NEW)**
-            - Desktop motherboards and laptops → manufacturer → model → 307 codes.
-            - Lenovo Smart-Beep FSK audio playback (204 workstation/ThinkPad codes), classic beep tones, Dell amber/white LED, HP Caps Lock / major.minor, ASUS/MSI/Gigabyte Q-LED / Debug LED, AMI/Award/Phoenix beeps.
-            - Search, severity/category filters, repair steps, confidence badges and source links.
+            - New left-menu section with a searchable boot-diagnostics database: 307 codes, 14 models, 10 manufacturers/BIOS vendors.
+            - Desktop motherboards and laptops → manufacturer → model/family → code.
+            - Lenovo ThinkStation / ThinkPad Smart-Beep: real FSK audio playback (204 codes, 18 tone frequencies).
+            - Classic ThinkPad beeps, AMI/Award/Phoenix beep codes, Dell amber/white LED, HP Caps Lock and major.minor, ASUS/MSI/Gigabyte Q-LED / Debug LED, MSI and ASUS laptop LED communities.
+            - Search across all platforms, category filters, repair actions, confidence badges and source links.
+            - SVG visualisation of motherboards, laptops, Q-LED indicators and LED blink sequences; audio is synthesised locally with Web Audio.
 
-            **Calculators**
-            - Voltage divider now draws a live SVG schematic (Vin, R1, Vout, R2, GND).
-            - Expanded capacitor ESR database with 400/450 V high-voltage electrolytes (680 uF 400 V, 1000 uF 400 V, 1500 uF 450 V, up to 6800 uF 450 V).
-            - New LED series-resistor calculator: E24 resistor, actual current, power rating and schematic.
-            - High-voltage ESR type and presets up to 450 V.
-
-            **Firmware / Dumps**
-            - Lossless BIN/RAW, Intel HEX, Motorola S-record and UF2 converter with read-back verification.
-            - UEFI/AMI BIOS capsule extraction to raw payload.
-            - Byte editing, region operations, ME wizard, backups, external tool runner and diff.
-
-            **Lamps pinouts**
-            - 22 indicator tubes and 28 amplifier tubes with SVG schemes, key/pin-1 marker and localized pin tables.
-
-            **Bench Mode**
-            - Fixed adding ICs (canvas renderer crash on chips), resize smearing and state-update loops.
-            - Selecting a part opens Inspector; live parameter edits; resistor color bands update immediately.
+            **Documentation**
+            - README 1.9.0 with the POST Codes section, feature map and new English-locale screenshot.
+            - GitHub landing page refreshed with POST Codes, BoardView and Datasheet PDF screenshots and new feature cards.
+            - CHANGELOG.md and PROGRESS.md updated for 1.9.0.
 
             **Downloads:**
             - Windows: `.exe` / `.msi`
