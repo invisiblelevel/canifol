@@ -14,7 +14,7 @@
     <img src="https://img.shields.io/badge/Download-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-ff9f1c?style=for-the-badge" alt="Download Canifol">
   </a>
   <a href="https://github.com/invisiblelevel/canifol/releases">
-    <img src="https://img.shields.io/badge/version-1.9.0-blue?style=for-the-badge" alt="Version 1.9.0">
+    <img src="https://img.shields.io/badge/version-1.9.1-blue?style=for-the-badge" alt="Version 1.9.1">
   </a>
   <a href="LICENSE">
     <img src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge" alt="MIT License">
@@ -98,6 +98,7 @@ Most repair utilities do one thing. Canifol puts the tools you reach for **durin
 | --- | --- |
 | **BoardView** | 20+ formats: FZ/CAE, XZZ PCB, TVW, Test_Link BRD/BV/BVR/CST, KiCad, EAGLE, EasyEDA, IPC-D-356 and more. Layers, copper, pads, vias, net highlight, component search, ratsnest, zoom/pan/pinch. |
 | **Firmware / Dumps** | Intel Flash Descriptor regions, signature scan, 4 KB hex pages, byte edits, fill/replace/swap/pad, ME wizard, SHA-256 backups + restore, binary diff, external tools. Converter: BIN/RAW ↔ Intel HEX ↔ Motorola S-record ↔ UF2 plus UEFI/AMI capsule extraction. |
+| **Dump Analyzers** | Auto-detect eMMC/UFS EXT_CSD health, SPI NAND layout and bad blocks, DDR4/DDR5 SPD, SATA/NVMe SMART reports, USB descriptors, PCI config space, Saleae/sigrok I2C/SPI/UART CSV and JEDEC ID lookup. |
 | **POST Codes** | Two platforms (desktop motherboards / laptops) → manufacturer → model → 307 codes. Lenovo ThinkStation/ThinkPad Smart-Beep with real FSK audio playback, classic beep codes, Dell amber/white LED, HP Caps Lock and major.minor, ASUS/MSI/Gigabyte Q-LED / Debug LED, AMI/Award/Phoenix beeps. Search, categories, confidence badges, sources and repair steps. |
 | **Datasheets** | Search DigiKey, LCSC, Farnell and TME; cached PDFs; favourite PDFs offline; built-in reader; copy to any folder. |
 | **Breadboard Mode** | PSU 0–30 V with current limit, UT33A+ multimeter (DC V, AC V, Ω, continuity, diode, capacitance), draggable probes, 16 parts, 150+ ICs, presets, Inspector, live colors and faults. |
@@ -107,8 +108,9 @@ Most repair utilities do one thing. Canifol puts the tools you reach for **durin
 | **Knowledge Base** | 6,000+ schematics and BoardViews (10+ GB), search by model/category/file, in-app PDF and BoardView previews, Google Drive sync with MEGA fallback and full offline download. |
 | **Favorites / RSS / Settings** | Offline favourites; repair videos from YouTube and Bilibili; five themes; interface zoom; cache/database cleanup; RU/EN/ZH localization. |
 
-### New in 1.9.0
+### New in 1.9.1
 
+- **Firmware dump analyzers** — auto-detect eMMC/UFS EXT_CSD health, SPI NAND layout/bad blocks, DDR4/DDR5 SPD, SATA/NVMe SMART, USB/PCI descriptors, logic CSV (I2C, SPI, UART) and JEDEC ID lookup. Firmware Lab opens them in a dedicated Analyzer modal.
 - **POST Codes section** — desktop motherboards and laptops, manufacturers, models, 307 diagnostic codes with repair steps and source links. Lenovo Smart-Beep, beep patterns and LED sequences can be played directly in the app; desktop Q-LED/DEBUG LEDs are visualised.
 - **Voltage divider schematic** — Vin, R1, Vout, R2, GND with live values and ratio.
 - **Expanded ESR database** — high-voltage 400/450 V electrolytes: 680 µF 400 V, 1000 µF 400 V, 1500–6800 µF 450 V, plus more low-voltage values.
@@ -119,10 +121,10 @@ Most repair utilities do one thing. Canifol puts the tools you reach for **durin
 
 | Platform | Package |
 | --- | --- |
-| **Windows** | `Canifol_1.9.0_x64-setup.exe` / `.msi` |
+| **Windows** | `Canifol_1.9.1_x64-setup.exe` / `.msi` |
 | **macOS** | Universal `.dmg` / `.app` |
 | **Linux** | `.deb`, `.rpm`, `.AppImage` (`chmod +x` for AppImage) |
-| **Android** | `Canifol v1.9.0.apk` (allow install from unknown sources) |
+| **Android** | `Canifol v1.9.1.apk` (allow install from unknown sources) |
 
 All packages: [Releases](https://github.com/invisiblelevel/canifol/releases). Version history: [CHANGELOG.md](CHANGELOG.md).
 
@@ -153,6 +155,7 @@ Copy `src-tauri/.env.example` to `src-tauri/.env` to add datasheet API keys. Pus
 | --- | --- |
 | **BoardView** | 20+ форматов: FZ/CAE, XZZ PCB, TVW, Test_Link BRD/BV/BVR/CST, KiCad, EAGLE, EasyEDA, IPC-D-356 и другие. Слои, медь, площадки, виа, подсветка цепей, поиск компонентов, ratsnest, зум/панорамирование/пинч. |
 | **Прошивки / Дампы** | Регионы Intel Flash Descriptor, поиск сигнатур, hex по 4 КБ, правка байтов, fill/replace/swap/pad, мастер ME, бэкапы SHA-256 + восстановление, diff, внешние утилиты. Конвертер: BIN/RAW ↔ Intel HEX ↔ Motorola S-record ↔ UF2 и распаковка UEFI/AMI-капсул. |
+| **Анализаторы дампов** | Автоопределение eMMC/UFS EXT_CSD health, SPI NAND layout и bad blocks, DDR4/DDR5 SPD, SATA/NVMe SMART, USB descriptors, PCI config space, I2C/SPI/UART CSV Saleae/sigrok и поиск по JEDEC ID. |
 | **POST-коды** | Две платформы (настольные платы / ноутбуки) → производитель → модель → 307 кодов. Lenovo ThinkStation/ThinkPad Smart-Beep с реальным FSK-звуком, классические beep-коды, Dell amber/white, HP Caps Lock и major.minor, ASUS/MSI/Gigabyte Q-LED / Debug LED, AMI/Award/Phoenix. Поиск, категории, метки достоверности, источники и действия. |
 | **Даташиты** | Поиск DigiKey, LCSC, Farnell, TME; кэш PDF; избранные PDF офлайн; встроенный просмотрщик; сохранение в любую папку. |
 | **Макетный режим** | БП 0–30 В с ограничением тока, UT33A+ (DC V, AC V, Ω, прозвонка, диод, ёмкость), перетаскиваемые щупы, 16 деталей, 150+ ИС, пресеты, Inspector, живая индикация и faults. |
@@ -162,8 +165,9 @@ Copy `src-tauri/.env.example` to `src-tauri/.env` to add datasheet API keys. Pus
 | **База знаний** | 6 000+ схем и BoardView (10+ ГБ), поиск по модели/категории/файлу, встроенный просмотр PDF и BoardView, синхронизация Google Drive с фоллбэком на MEGA и полное офлайн-скачивание. |
 | **Избранное / RSS / Настройки** | Офлайн-избранное; видео с YouTube и Bilibili; пять тем; масштаб интерфейса; очистка кэша и базы; локализация RU/EN/ZH. |
 
-### Новое в 1.9.0
+### Новое в 1.9.1
 
+- **Анализаторы дампов** — автоопределение eMMC/UFS EXT_CSD health, SPI NAND layout/bad blocks, DDR4/DDR5 SPD, SATA/NVMe SMART, USB/PCI descriptors, логических CSV (I2C, SPI, UART) и поиск JEDEC ID. Firmware Lab открывает их в отдельном окне «Анализаторы».
 - **Раздел POST-коды** — настольные платы и ноутбуки, производители, модели, 307 диагностических кодов с действиями и ссылками на источники. Lenovo Smart-Beep, beep-паттерны и LED-последовательности воспроизводятся прямо в приложении; Q-LED / Debug LED визуализируются.
 - **Схема делителя напряжения** — Vin, R1, Vout, R2, GND с живыми значениями и коэффициентом.
 - **Расширение базы ESR** — высоковольтные электролиты 400/450 В: 680 мкФ 400 В, 1000 мкФ 400 В, 1500–6800 мкФ 450 В, плюс больше низковольтных номиналов.
@@ -174,10 +178,10 @@ Copy `src-tauri/.env.example` to `src-tauri/.env` to add datasheet API keys. Pus
 
 | Платформа | Пакет |
 | --- | --- |
-| **Windows** | `Canifol_1.9.0_x64-setup.exe` / `.msi` |
+| **Windows** | `Canifol_1.9.1_x64-setup.exe` / `.msi` |
 | **macOS** | Universal `.dmg` / `.app` |
 | **Linux** | `.deb`, `.rpm`, `.AppImage` (для AppImage: `chmod +x`) |
-| **Android** | `Canifol v1.9.0.apk` (разрешить установку из неизвестных источников) |
+| **Android** | `Canifol v1.9.1.apk` (разрешить установку из неизвестных источников) |
 
 Все пакеты: [Releases](https://github.com/invisiblelevel/canifol/releases). История версий: [CHANGELOG.md](CHANGELOG.md).
 
@@ -208,6 +212,7 @@ npm run tauri android build -- --apk # APK Android
 | --- | --- |
 | **BoardView** | 支持 20+ 种格式：FZ/CAE、XZZ PCB、TVW、Test_Link BRD/BV/BVR/CST、KiCad、EAGLE、EasyEDA、IPC-D-356 等。图层、铜箔、焊盘、过孔、网络高亮、元件搜索、飞线、缩放/平移/双指缩放。 |
 | **固件 / 转储** | Intel Flash Descriptor 区域、签名扫描、4 KB Hex 分页、字节编辑、fill/replace/swap/pad、ME 向导、SHA-256 备份与恢复、diff、外部工具。转换器：BIN/RAW ↔ Intel HEX ↔ Motorola S-record ↔ UF2，并可解包 UEFI/AMI BIOS 胶囊。 |
+| **转储分析器** | 自动识别 eMMC/UFS EXT_CSD 健康、SPI NAND 布局和坏块、DDR4/DDR5 SPD、SATA/NVMe SMART、USB 描述符、PCI 配置空间、Saleae/sigrok I2C/SPI/UART CSV 和 JEDEC ID 查询。 |
 | **POST 代码** | 两个平台（台式主板 / 笔记本）→ 厂商 → 型号 → 307 个代码。Lenovo ThinkStation/ThinkPad Smart-Beep 真实 FSK 音频、经典蜂鸣、Dell amber/white LED、HP Caps Lock 和 major.minor、ASUS/MSI/Gigabyte Q-LED / Debug LED、AMI/Award/Phoenix。搜索、分类、可信度标记、来源和维修步骤。 |
 | **数据表** | 搜索 DigiKey、LCSC、Farnell、TME；离线 PDF 缓存；收藏 PDF；内置阅读器；保存到任意文件夹。 |
 | **实验电路板** | 0–30 V 限流电源、UT33A+ 万用表（DC V、AC V、Ω、通断、二极管、电容）、可拖动探针、16 种元件、150+ 行为级 IC、预设、Inspector、实时状态和故障。 |
@@ -217,8 +222,9 @@ npm run tauri android build -- --apk # APK Android
 | **知识库** | 6,000+ 原理图和 BoardView（10+ GB），按型号/类别/文件名搜索，内置 PDF 和 BoardView 预览，Google Drive 同步 + MEGA 备用，支持完整离线下载。 |
 | **收藏 / RSS / 设置** | 离线收藏；YouTube、Bilibili 维修视频；五种主题；界面缩放；缓存和数据库清理；RU/EN/ZH 本地化。 |
 
-### 1.9.0 新功能
+### 1.9.1 新功能
 
+- **固件转储分析器** — 自动识别 eMMC/UFS EXT_CSD 健康、SPI NAND 布局/坏块、DDR4/DDR5 SPD、SATA/NVMe SMART、USB/PCI 描述符、逻辑分析 CSV（I2C、SPI、UART）和 JEDEC ID 查询。Firmware Lab 在独立的“分析器”窗口中显示结果。
 - **POST 代码** — 台式主板和笔记本、厂商、型号、307 个诊断代码，包含处理步骤和来源链接。Lenovo Smart-Beep、蜂鸣模式和 LED 序列可直接在应用中播放；Q-LED / Debug LED 可视化显示。
 - **分压器原理图** — Vin、R1、Vout、R2、GND，实时显示数值和分压比。
 - **扩展 ESR 数据库** — 新增 400/450 V 高压电解电容：680 µF 400 V、1000 µF 400 V、1500–6800 µF 450 V，以及更多低压规格。
@@ -229,10 +235,10 @@ npm run tauri android build -- --apk # APK Android
 
 | 平台 | 安装包 |
 | --- | --- |
-| **Windows** | `Canifol_1.9.0_x64-setup.exe` / `.msi` |
+| **Windows** | `Canifol_1.9.1_x64-setup.exe` / `.msi` |
 | **macOS** | Universal `.dmg` / `.app` |
 | **Linux** | `.deb`、`.rpm`、`.AppImage`（AppImage 需 `chmod +x`） |
-| **Android** | `Canifol v1.9.0.apk`（允许安装未知来源应用） |
+| **Android** | `Canifol v1.9.1.apk`（允许安装未知来源应用） |
 
 所有安装包：[Releases](https://github.com/invisiblelevel/canifol/releases)。版本历史：[CHANGELOG.md](CHANGELOG.md)。
 

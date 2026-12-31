@@ -129,20 +129,19 @@ jobs:
           prerelease: false
           args: ${{ matrix.args }}
           releaseBody: |
-            **Canifol 1.9.0**
+            **Canifol 1.9.1**
 
-            **POST Codes (NEW)**
-            - New left-menu section with a searchable boot-diagnostics database: 307 codes, 14 models, 10 manufacturers/BIOS vendors.
-            - Desktop motherboards and laptops → manufacturer → model/family → code.
-            - Lenovo ThinkStation / ThinkPad Smart-Beep: real FSK audio playback (204 codes, 18 tone frequencies).
-            - Classic ThinkPad beeps, AMI/Award/Phoenix beep codes, Dell amber/white LED, HP Caps Lock and major.minor, ASUS/MSI/Gigabyte Q-LED / Debug LED, MSI and ASUS laptop LED communities.
-            - Search across all platforms, category filters, repair actions, confidence badges and source links.
-            - SVG visualisation of motherboards, laptops, Q-LED indicators and LED blink sequences; audio is synthesised locally with Web Audio.
-
-            **Documentation**
-            - README 1.9.0 with the POST Codes section, feature map and new English-locale screenshot.
-            - GitHub landing page refreshed with POST Codes, BoardView and Datasheet PDF screenshots and new feature cards.
-            - CHANGELOG.md and PROGRESS.md updated for 1.9.0.
+            **Firmware / Dump Analyzers (NEW)**
+            - **eMMC / UFS health** — EXT_CSD: capacity, serial, power class, Pre-EOL, life-time estimates for type A/B, boot and RPMB partition sizes.
+            - **SPI NAND dump analyzer** — JEDEC ID, vendor/model, capacity, page + OOB, pages/block, erase block, bad-block markers and erased-block scan.
+            - **DDR4 / DDR5 SPD** — memory type, module type, density, tCK/speed estimate, module and DRAM manufacturer IDs, part number, serial and manufacturing date.
+            - **SATA / NVMe SMART** — health result, critical warning, temperature, spare, percentage used, data units read/written, power-on hours and attributes.
+            - **USB descriptors** — VID:PID, USB version, class, endpoints, interfaces, string descriptors and descriptor table.
+            - **PCI config space** — vendor:device, class, revision, subsystem, interrupt line and BAR0–BAR5 decoding.
+            - **Logic analyzer CSV** — Saleae / sigrok: I2C start/stop + bytes, SPI MOSI/MISO bytes, UART RX sampling with configurable baud.
+            - **JEDEC ID lookup** — built-in SPI NOR / SPI NAND database for Winbond, GigaDevice, Macronix, Micron, Microchip and SK Hynix chips.
+            - Firmware Lab now auto-runs matching analyzers on dump open and shows them in an Analyzer modal.
+            - 57 Rust library tests (6 new analyzer tests).
 
             **Downloads:**
             - Windows: `.exe` / `.msi`

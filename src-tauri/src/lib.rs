@@ -12,6 +12,7 @@ mod tme;
 mod net;
 mod firmware;
 mod capsule;
+mod firmware_analysis;
 
 use std::fs;
 use std::io::Write;
@@ -615,6 +616,9 @@ pub fn run() {
             firmware::convert_firmware,
             capsule::inspect_bios_capsule,
             capsule::extract_bios_from_capsule,
+            firmware_analysis::analyze_firmware_dump,
+            firmware_analysis::lookup_jedec_id,
+            firmware_analysis::decode_logic_csv,
             firmware::create_firmware_backup,
             firmware::save_firmware,
             firmware::apply_firmware_region,

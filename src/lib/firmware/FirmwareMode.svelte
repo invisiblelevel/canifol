@@ -9,7 +9,7 @@
   import {
     ArrowLeft, FolderOpen, Download, Search, ChevronLeft, ChevronRight,
     HardDrive, ShieldAlert, RefreshCw, Copy, Check, FileText, GitCompare,
-    Pencil, Save, RotateCcw, Wrench, Play, AlertTriangle
+    Pencil, Save, RotateCcw, Wrench, Play, AlertTriangle, Activity
   } from '@lucide/svelte';
 
   const strings = $derived(getStrings());
@@ -65,6 +65,19 @@
   let convertResult = $state(null);
   let convertError = $state('');
   let convertBusy = $state(false);
+  let analyzerOpen = $state(false);
+  let analysis = $state([]);
+  let analysisBusy = $state(false);
+  let analysisError = $state('');
+  let jedecInput = $state('');
+  let jedecResult = $state(null);
+  let jedecError = $state('');
+  let logicFile = $state('');
+  let logicProtocol = $state('auto');
+  let logicBaud = $state('115200');
+  let logicResult = $state(null);
+  let logicError = $state('');
+  let logicBusy = $state(false);
   let leftWidth = $state(Number(localStorage.getItem('canifol_fw_left_width')) || 280);
   let rightWidth = $state(Number(localStorage.getItem('canifol_fw_right_width')) || 320);
   let resizeKind = $state('');
@@ -145,9 +158,14 @@
     editOffset = null;
     backupInfo = null;
     toolResult = null;
+    analysis = [];
+    analysisError = '';
+    jedecResult = null;
+    logicResult = null;
     try {
       info = await invoke('read_firmware', { path });
       await goToOffset(0);
+      void runAnalysis();
     } catch (e) {
       error = String(e);
     } finally {
@@ -547,6 +565,64 @@
     openConfirm('restore', { backupPath: backupInfo.path });
   }
 
+  async function runAnalysis() {
+    if (!info) return;
+    analysisBusy = true;
+    analysisError = '';
+    try {
+      analysis = await invoke('analyze_firmware_dump', { path: info.path });
+    } catch (e) {
+      analysisError = String(e);
+      analysis = [];
+    } finally {
+      analysisBusy = false;
+    }
+  }
+
+  async function lookupJedec() {
+    if (!jedecInput.trim()) return;
+    jedecError = '';
+    jedecResult = null;
+    try {
+      jedecResult = await invoke('lookup_jedec_id', { id: jedecInput.trim() });
+    } catch (e) {
+      jedecError = String(e);
+    }
+  }
+
+  async function chooseLogicCsv() {
+    logicError = '';
+    logicResult = null;
+    try {
+      const selected = await open({ multiple: false, filters: [{ name: 'Logic CSV', extensions: ['csv', 'txt'] }] });
+      if (selected) {
+        if (isAndroid) {
+          logicError = T('logicDesktopOnly', 'Декодер логического CSV доступен на десктопе');
+          return;
+        }
+        logicFile = selected;
+      }
+    } catch (e) { logicError = String(e); }
+  }
+
+  async function decodeLogic() {
+    if (!logicFile) return;
+    logicBusy = true;
+    logicError = '';
+    logicResult = null;
+    try {
+      logicResult = await invoke('decode_logic_csv', {
+        path: logicFile,
+        protocol: logicProtocol,
+        baud: parseInt(logicBaud, 10) || 115200
+      });
+    } catch (e) {
+      logicError = String(e);
+    } finally {
+      logicBusy = false;
+    }
+  }
+
   async function runExternal() {
     if (!toolPath.trim()) return;
     toolBusy = true;
@@ -670,6 +746,7 @@
       <button class="fw-btn" onclick={openDump} disabled={loading}><FolderOpen size={16} /> {T('open', 'Открыть дамп')}</button>
       <button class="fw-btn" onclick={compareDump} disabled={!info || diffBusy}><GitCompare size={16} /> {T('compare', 'Сравнить')}</button>
       <button class="fw-btn" onclick={() => { convertOpen = true; convertResult = null; convertError = ''; }} disabled={!info}><RefreshCw size={16} /> {T('converter', 'Конвертер')}</button>
+      <button class="fw-btn" onclick={() => (analyzerOpen = true)} disabled={!info}><Activity size={16} /> {T('analyzers', 'Анализаторы')}</button>
       <button class="fw-btn accent" onclick={exportRegion} disabled={!info || busyAction === 'export'}>
         <Download size={16} /> {selectedRegion ? T('exportRegion', 'Экспорт региона') : T('export', 'Экспорт')}
       </button>
@@ -812,6 +889,22 @@
           {#if info.spd_type}
             <div class="kv"><span>SPD</span><b>{info.spd_type}{info.spd_speed ? ` · ${info.spd_speed} MT/s` : ''}</b></div>
           {/if}
+        </div>
+
+        <div class="side-card analyzer-card">
+          <div class="side-title"><Activity size={15} /> {T('analyzers', 'Анализаторы')} {#if analysis.length}<span class="count-pill">{analysis.length}</span>{/if}</div>
+          {#if analysisBusy}
+            <div class="hint-line"><RefreshCw class="spin" size={12} /> {T('analysisBusy', 'Анализирую дамп…')}</div>
+          {:else if analysis.length}
+            {#each analysis.slice(0, 3) as a (a.id)}
+              <div class="analysis-chip"><b>{a.title}</b><span>{a.summary}</span></div>
+            {/each}
+          {:else if analysisError}
+            <div class="error-text">{analysisError}</div>
+          {:else}
+            <div class="hint-line">{T('analyzersHint', 'eMMC/UFS, NAND, SPD, SMART, USB, PCI, logic CSV, JEDEC ID')}</div>
+          {/if}
+          <button class="fw-btn full" onclick={() => (analyzerOpen = true)}><Activity size={14} /> {T('openAnalyzer', 'Открыть анализатор')}</button>
         </div>
 
         {#if selectedRegion}
@@ -974,6 +1067,89 @@
     </div>
   {/if}
 
+  {#if analyzerOpen}
+    <div class="fw-modal-backdrop">
+      <div class="fw-modal fw-modal--wide">
+        <div class="modal-head"><Activity size={18} /> {T('analyzers', 'Анализаторы')} <button class="icon-btn analyzer-close" onclick={() => (analyzerOpen = false)} title={T('cancel', 'Закрыть')}>×</button></div>
+        <p class="modal-warn">{T('analyzersDesc', 'Автоматическое распознавание дампа: eMMC/UFS health, SPI NAND, DDR SPD, SATA/NVMe SMART, USB/PCI descriptors и логические CSV. JEDEC ID можно проверить отдельно.')}</p>
+
+        {#if analysisBusy}
+          <div class="hint-line"><RefreshCw class="spin" size={12} /> {T('analysisBusy', 'Анализирую дамп…')}</div>
+        {:else if analysisError}
+          <div class="error-text">{analysisError}</div>
+        {:else if analysis.length}
+          {#each analysis as a (a.id)}
+            <div class="analysis-block">
+              <div class="analysis-title"><b>{a.title}</b><span>{a.summary}</span></div>
+              {#each a.warnings as w}<div class="warning-line">{w}</div>{/each}
+              <div class="analysis-grid">
+                {#each a.entries as item (item.label)}
+                  <div><span>{item.label}</span><b>{item.value}</b></div>
+                {/each}
+              </div>
+              {#if a.table && a.table.rows.length}
+                <div class="analysis-table-wrap">
+                  <table class="analysis-table">
+                    <thead><tr>{#each a.table.headers as h}<th>{h}</th>{/each}</tr></thead>
+                    <tbody>{#each a.table.rows.slice(0, 120) as row}<tr>{#each row as cell}<td>{cell}</td>{/each}</tr>{/each}</tbody>
+                  </table>
+                </div>
+              {/if}
+            </div>
+          {/each}
+        {:else}
+          <div class="hint-line">{T('analyzersHint', 'eMMC/UFS, NAND, SPD, SMART, USB, PCI, logic CSV, JEDEC ID')}</div>
+        {/if}
+
+        <div class="analysis-tools">
+          <div class="analysis-tool">
+            <div class="side-title"><Search size={14} /> {T('jedecLookup', 'Поиск SPI/NAND по JEDEC ID')}</div>
+            <div class="edit-row">
+              <input class="hex-input jedec-input" bind:value={jedecInput} placeholder="EF 40 17" onkeydown={(e) => e.key === 'Enter' && lookupJedec()} />
+              <button class="mini-btn accent" onclick={lookupJedec}>{T('find', 'Найти')}</button>
+            </div>
+            {#if jedecError}<div class="error-text">{jedecError}</div>{/if}
+            {#if jedecResult}
+              <div class="analysis-chip"><b>{jedecResult.model}</b><span>{jedecResult.vendor} · {jedecResult.kind} · {fmtSize(jedecResult.capacity_bytes)}</span></div>
+              <div class="analysis-grid">
+                <div><span>JEDEC</span><b>{jedecResult.id}</b></div>
+                <div><span>Page</span><b>{jedecResult.page_size} B</b></div>
+                <div><span>OOB</span><b>{jedecResult.oob_size} B</b></div>
+                <div><span>Erase block</span><b>{fmtSize(jedecResult.erase_block_bytes)}</b></div>
+                <div><span>Blocks</span><b>{jedecResult.total_blocks}</b></div>
+              </div>
+            {/if}
+          </div>
+
+          <div class="analysis-tool">
+            <div class="side-title"><Activity size={14} /> {T('logicCsv', 'Декодер логического CSV')}</div>
+            <div class="edit-row">
+              <button class="mini-btn" onclick={chooseLogicCsv}>{T('chooseCsv', 'Выбрать CSV')}</button>
+              <span class="hint-line">{logicFile ? logicFile.replace(/^.*[\\/]/, '') : 'Saleae / sigrok CSV'}</span>
+            </div>
+            <div class="edit-row">
+              <select class="tool-input" bind:value={logicProtocol}>
+                <option value="auto">Auto</option><option value="i2c">I2C</option><option value="spi">SPI</option><option value="uart">UART</option>
+              </select>
+              <input class="tool-input" bind:value={logicBaud} placeholder="115200" title="UART baud" />
+              <button class="mini-btn accent" onclick={decodeLogic} disabled={!logicFile || logicBusy}>{logicBusy ? '…' : 'Decode'}</button>
+            </div>
+            {#if logicError}<div class="error-text">{logicError}</div>{/if}
+            {#if logicResult}
+              <div class="analysis-chip"><b>{logicResult.title}</b><span>{logicResult.summary}</span></div>
+              {#each logicResult.warnings as w}<div class="warning-line">{w}</div>{/each}
+              {#if logicResult.table && logicResult.table.rows.length}
+                <div class="analysis-table-wrap">
+                  <table class="analysis-table"><thead><tr>{#each logicResult.table.headers as h}<th>{h}</th>{/each}</tr></thead><tbody>{#each logicResult.table.rows.slice(0, 80) as row}<tr>{#each row as cell}<td>{cell}</td>{/each}</tr>{/each}</tbody></table>
+                </div>
+              {/if}
+            {/if}
+          </div>
+        </div>
+      </div>
+    </div>
+  {/if}
+
   {#if confirmOpen}
     <div class="fw-modal-backdrop">
       <div class="fw-modal">
@@ -1072,6 +1248,29 @@
   .tool-log pre { white-space: pre-wrap; margin: 3px 0; }
   .tool-log .err { color: #fca5a5; }
   .fw-modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.68); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .fw-modal--wide { width: min(980px, 96vw); max-height: 92vh; overflow-y: auto; }
+  .analyzer-close { margin-left: auto; font-size: 18px; }
+  .analysis-block { margin-top: 10px; padding: 10px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-base); }
+  .analysis-title { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+  .analysis-title b { color: var(--accent); font-size: 0.875rem; }
+  .analysis-title span { color: var(--text-muted); font-size: 0.75rem; }
+  .analysis-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 5px 10px; }
+  .analysis-grid > div { display: flex; flex-direction: column; gap: 1px; padding: 4px 6px; border-radius: 4px; background: var(--bg-elevated-2); min-width: 0; }
+  .analysis-grid span { color: var(--text-muted); font-size: 0.6875rem; }
+  .analysis-grid b { color: var(--text-primary); font-family: var(--font-mono); font-size: 0.75rem; overflow-wrap: anywhere; }
+  .analysis-table-wrap { max-height: 230px; overflow: auto; margin-top: 7px; border: 1px solid var(--border-subtle); border-radius: 5px; }
+  .analysis-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 0.6875rem; }
+  .analysis-table th { position: sticky; top: 0; background: var(--bg-elevated-3); color: var(--accent); text-align: left; padding: 4px 6px; }
+  .analysis-table td { padding: 3px 6px; border-top: 1px solid var(--border-subtle); color: var(--text-secondary); white-space: nowrap; }
+  .analysis-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .analysis-tool { padding: 9px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-elevated-2); min-width: 0; }
+  .analysis-tool .edit-row { flex-wrap: wrap; }
+  .analysis-tool select.tool-input { width: auto; flex: 1; }
+  .jedec-input { width: 110px !important; }
+  .analysis-chip { display: flex; flex-direction: column; gap: 2px; padding: 5px 7px; margin: 4px 0; border-left: 2px solid var(--accent); background: var(--bg-base); border-radius: 4px; }
+  .analysis-chip b { color: var(--text-primary); font-size: 0.75rem; }
+  .analysis-chip span { color: var(--text-muted); font-size: 0.6875rem; overflow-wrap: anywhere; }
+  @media (max-width: 720px) { .analysis-tools { grid-template-columns: 1fr; } }
   .fw-modal { width: min(520px, 94vw); background: var(--bg-elevated); border: 1px solid var(--border-strong); border-radius: 10px; padding: 16px; box-shadow: var(--shadow-lg); }
   .modal-head { display: flex; align-items: center; gap: 7px; color: var(--warning); font-weight: 800; font-size: 0.9375rem; }
   .modal-warn { font-size: 0.8125rem; line-height: 1.55; color: var(--text-secondary); }

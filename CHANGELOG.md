@@ -2,6 +2,22 @@
 
 A short, human-readable list of what changed.
 
+## 1.9.1 — Firmware / Dump Analyzers
+
+**Firmware Lab analyzers (new)**
+
+- **eMMC / UFS health** — parses a raw 512-byte EXT_CSD dump: capacity from `SEC_COUNT`, serial, device type, power class, Pre-EOL info, life-time estimates for type A/B, boot and RPMB partition sizes. UFS health text reports are parsed for health/life/error lines.
+- **SPI NAND dump analyzer** — JEDEC ID, vendor, model, capacity, page size + OOB, pages per block, erase block, block count, bad-block markers from spare area and erased-block heuristic when OOB is absent.
+- **DDR4 / DDR5 SPD** — memory and module type, SDRAM density, tCK/speed estimate, module/DRAM manufacturer IDs, part number, serial and manufacturing date. DDR5 is labelled as a basic decode because its field map is revision-dependent.
+- **SATA / NVMe SMART** — parses smartctl / nvme-cli text: health result, critical warning, temperature, available spare, percentage used, data units read/written, power-on hours and attribute table.
+- **USB descriptors** — VID:PID, USB version, class, max packet, configurations, interfaces, endpoints, string descriptors and descriptor table.
+- **PCI configuration space** — vendor:device, class, revision, header type, subsystem, interrupt line/pin and BAR0–BAR5 decoding.
+- **Logic analyzer CSV** — Saleae / sigrok exports: I2C start/stop and bytes, SPI MOSI/MISO bytes, UART RX sampling at configurable baud.
+- **JEDEC ID lookup** — database of common SPI NOR and SPI NAND chips (Winbond, GigaDevice, Macronix, Micron, Microchip, SK Hynix) with capacity/page/OOB/erase-block info.
+- **UI** — the Analyzer modal opens from the Firmware header and right sidebar. Matching analyzers run automatically when a dump is opened; JEDEC lookup and logic CSV decoder are available inside the modal.
+- Localisation RU/EN/ZH for the analyzer UI.
+- 57 Rust library tests (6 new analyzer tests).
+
 ## 1.9.0 — POST Codes
 
 **New section: POST Codes**

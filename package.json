@@ -1,6 +1,6 @@
 {
   "name": "fixitron",
-  "version": "1.9.0",
+  "version": "1.9.1",
   "description": "Fixitron — инструмент ремонтника: калькуляторы компонентов и даташиты",
   "type": "module",
   "scripts": {
