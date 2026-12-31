@@ -5,6 +5,10 @@
   const isAudio = $derived(signal === 'beep' || signal === 'smartbeep');
   const isQled = $derived(signal === 'qled');
   const isLed = $derived(signal === 'led');
+  const codeDisplay = $derived(entry?.code || '----');
+  // Keep even long beep patterns (e.g. "1 long, 2 short") inside the SVG box.
+  const codeFont = $derived(Math.max(13, Math.min(isDesktop ? 40 : 34,
+    Math.floor((isDesktop ? 124 : 140) / (Math.max(4, codeDisplay.length) * 0.62)))));
   const qled = ['CPU', 'DRAM', 'VGA', 'BOOT'];
   const qColors = { CPU: '#ef4444', DRAM: '#f59e0b', VGA: '#f8fafc', BOOT: '#22c55e' };
 </script>
@@ -48,7 +52,7 @@
       {#if isQled}
         <g transform="translate(320 72)">
           <rect x="0" y="0" width="160" height="112" rx="10" fill="#0b1220" stroke="#475569" />
-          <text x="80" y="20" text-anchor="middle" class="pc-caption">Q-LED / DEBUG LED</text>
+          <text x="80" y="20" text-anchor="middle" class="pc-caption">Q-LED / DEBUG</text>
           {#each qled as name, i}
             {@const on = entry?.indicator === name}
             <circle cx="25" cy={38 + i * 20} r={on ? 7 : 5} fill={on ? qColors[name] : '#1e293b'} stroke={qColors[name]} stroke-width="1.5" class:led-pulse={on && playing} />
@@ -59,8 +63,8 @@
       {:else}
         <g transform="translate(330 66)">
           <rect x="0" y="0" width="140" height="100" rx="10" fill="#080d14" stroke="#475569" stroke-width="1.5" />
-          <text x="70" y="18" text-anchor="middle" class="pc-caption">7-SEGMENT POST</text>
-          <text x="70" y="66" text-anchor="middle" class="pc-code">{entry?.code || '----'}</text>
+          <text x="70" y="18" text-anchor="middle" class="pc-caption">POST DISPLAY</text>
+          <text x="70" y="66" text-anchor="middle" class="pc-code" style={`font-size:${codeFont}px`}>{codeDisplay}</text>
           <text x="70" y="87" text-anchor="middle" class="pc-caption"> {isAudio ? 'POST BEEP' : 'DEBUG CODE'} </text>
         </g>
       {/if}
@@ -73,7 +77,7 @@
       <text x="162" y="136" text-anchor="middle" class="pc-caption">{isLed ? 'BATTERY / POWER LED' : 'DIAGNOSTIC LED'}</text>
       <rect x="298" y="66" width="156" height="100" rx="10" fill="#080d14" stroke="#475569" stroke-width="1.5" />
       <text x="376" y="86" text-anchor="middle" class="pc-caption">POST CODE</text>
-      <text x="376" y="133" text-anchor="middle" class="pc-code pc-code--laptop">{entry?.code || '----'}</text>
+      <text x="376" y="133" text-anchor="middle" class="pc-code pc-code--laptop" style={`font-size:${codeFont}px`}>{codeDisplay}</text>
       {#if isAudio}
         <g transform="translate(466 72)" class:wave-on={playing}>
           <path d="M8 24 L24 24 L32 14 L32 56 L24 44 L8 44 Z" fill="#fbbf24" />
@@ -113,12 +117,12 @@
 <style>
   .pc-visual { border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); background: radial-gradient(circle at 50% 35%, rgba(245,158,11,0.08), transparent 55%), var(--bg-elevated-2); overflow: hidden; }
   svg { display: block; max-height: 320px; }
-  .pc-chip { fill: #94a3b8; font: 700 11px var(--font-mono); letter-spacing: 1px; }
-  .pc-caption { fill: #64748b; font: 600 9px var(--font-sans); letter-spacing: .5px; }
-  .pc-code { fill: #fbbf24; font: 800 29px var(--font-mono); letter-spacing: 2px; }
-  .pc-code--laptop { font-size: 23px; }
-  .pc-led-label { font: 700 11px var(--font-mono); }
-  .pc-led-on { fill: #fca5a5; font: 700 8px var(--font-sans); }
+  .pc-chip { fill: #cbd5e1; font: 700 16px var(--font-mono); letter-spacing: 1px; }
+  .pc-caption { fill: #94a3b8; font: 600 17px var(--font-sans); letter-spacing: .3px; }
+  .pc-code { fill: #fbbf24; font: 800 40px var(--font-mono); letter-spacing: 1px; }
+  .pc-code--laptop { font-size: 34px; }
+  .pc-led-label { font: 700 17px var(--font-mono); }
+  .pc-led-on { fill: #fca5a5; font: 700 11px var(--font-sans); }
   .led-pulse { animation: led-pulse 0.7s ease-in-out infinite; }
   .led-blink { animation: led-blink 0.5s steps(2, end) infinite; }
   .pc-visual.playing .sound-rings { animation: sound-pulse 0.9s ease-out infinite; }

@@ -35,6 +35,7 @@ export const postcodes = {
     wildcard: 'Wildcard codes cannot be played — choose an exact code.',
     cantPlay: 'This signal has no audio recording — use the light animation.',
     playHint: 'Audio is synthesised locally in the browser/WebView — no recording needed.',
+    audioUnavailable: 'Audio unavailable: WebView did not start audio. Tap Play again.',
     allCategories: 'All categories',
     showMore: 'Show more',
     license: 'Lenovo Smart-Beep: lenigma (MIT)',
@@ -43,7 +44,8 @@ export const postcodes = {
     noSignalForLed: 'The LED sequence plays on the indicator.',
     total: 'total',
     bootNormal: 'Normal boot',
-    fskHint: 'The exact code is 18 FSK tone frequencies — not a count of beeps.',
+    fskShort: 'FSK · 12 tones',
+    fskHint: 'Compact FSK code signature: START + 8 code nibbles + checksum + STOP. The full wire message also contains a timestamp.',
     beepHint: 'Long and short tones are synthesised with gaps.',
     ledHint: 'Colours and blink counts match the selected code.'
   }

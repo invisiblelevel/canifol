@@ -5,10 +5,16 @@ const FSK_FREQ = [800, 850, 900, 960, 1010, 1070, 1140, 1200, 1270, 1350, 1430, 
 const FSK_START = 2050;
 const FSK_STOP = 730;
 
-/** Lenovo Smart-Beep error-code message: START + 6 date bytes + 4 ASCII bytes + checksum + STOP. */
-export function smartBeepNibbles(codeText) {
+/**
+ * Lenovo Smart-Beep error-code message: START + date bytes + 4 ASCII bytes + checksum + STOP.
+ * The full wire message also carries six date/time bytes. For the interactive
+ * simulator the default is the compact code signature (no timestamp), so every
+ * selected code sounds different from the very beginning.
+ */
+export function smartBeepNibbles(codeText, includeTimestamp = true) {
   if (!/^[\x21-\x7e]{4}$/.test(codeText) || /x/.test(codeText)) return null;
-  const bytes = [0, 1, 1, 0, 0, 0, ...Array.from(codeText).map((c) => c.charCodeAt(0))];
+  const ts = includeTimestamp ? [0, 1, 1, 0, 0, 0] : [];
+  const bytes = [...ts, ...Array.from(codeText).map((c) => c.charCodeAt(0))];
   const nibbles = [];
   for (const b of bytes) { nibbles.push(b & 0x0f, (b >> 4) & 0x0f); }
   const sum = bytes.reduce((n, b) => n + b, 0) & 0xff;
@@ -40,13 +46,13 @@ function beepTokens(entry) {
 }
 
 /** Schedule a beep pattern; returns duration in ms. */
-function playBeepTokens(ctx, entry, startAt) {
+function playBeepTokens(ctx, entry, startAt, sources) {
   const tokens = beepTokens(entry);
   let t = startAt;
   for (const token of tokens) {
     const isLong = token.type === 'long';
     const isContinuous = token.type === 'continuous';
-    const dur = isContinuous ? 1.8 : isLong ? 0.55 : 0.12;
+    const dur = isContinuous ? 1.8 : isLong ? 0.6 : 0.14;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'square';
@@ -58,13 +64,17 @@ function playBeepTokens(ctx, entry, startAt) {
     osc.connect(gain).connect(ctx.destination);
     osc.start(t);
     osc.stop(t + dur + 0.01);
-    t += dur + (isContinuous ? 0 : 0.13);
+    sources.push(osc);
+    t += dur + (isContinuous ? 0 : 0.16);
   }
   return (t - startAt) * 1000;
 }
 
-function playFsk(ctx, frequencies, startAt) {
-  const step = 0.105;
+function playFsk(ctx, frequencies, startAt, sources) {
+  // Real Smart-Beep recordings hold each symbol for about 0.2 s. 0.18 s is
+  // still comfortably inside the decoder's 64 ms FFT window while staying
+  // musical instead of turning into a blur.
+  const step = 0.18;
   let t = startAt;
   for (const hz of frequencies) {
     const osc = ctx.createOscillator();
@@ -78,34 +88,46 @@ function playFsk(ctx, frequencies, startAt) {
     osc.connect(gain).connect(ctx.destination);
     osc.start(t);
     osc.stop(t + step);
+    sources.push(osc);
     t += step;
   }
   return (t - startAt) * 1000;
 }
 
-/** Play a code. Returns a handle: { duration, stop() }. Call only from a user gesture. */
-export function playCodeAudio(model, entry) {
+/**
+ * Play a code. Returns a promise of { duration, stop() }.
+ * The context MUST be resumed (and actually reach "running") before scheduling:
+ * on Android WebView/emulator resume() can take >40 ms. Scheduling tones against
+ * a still-suspended context made every tone start at once after resume — one
+ * identical burst of noise for every code.
+ */
+export async function playCodeAudio(model, entry) {
   if (!canPlayAudio(model, entry)) return null;
   const AudioCtor = window.AudioContext || window.webkitAudioContext;
   if (!AudioCtor) return null;
   const ctx = new AudioCtor();
-  ctx.resume?.();
-  const startAt = ctx.currentTime + 0.04;
+  try {
+    await Promise.race([
+      Promise.resolve(ctx.resume?.()).catch(() => {}),
+      new Promise((resolve) => setTimeout(resolve, 700))
+    ]);
+  } catch {}
+  if (ctx.state !== 'running') {
+    await new Promise((resolve) => setTimeout(resolve, 80));
+  }
+  if (ctx.state !== 'running') {
+    try { await ctx.close(); } catch {}
+    return null;
+  }
+  const startAt = ctx.currentTime + 0.12;
   let duration = 0;
-  let sources = [];
-  const oldSpawn = ctx.createOscillator.bind(ctx);
-  // Collect sources by wrapping createOscillator while scheduling the pattern.
-  ctx.createOscillator = () => {
-    const osc = oldSpawn();
-    sources.push(osc);
-    return osc;
-  };
+  const sources = [];
   if (model.signal === 'smartbeep') {
-    const seq = smartBeepNibbles(entry.code);
+    const seq = smartBeepNibbles(entry.code, false);
     if (!seq) { ctx.close(); return null; }
-    duration = playFsk(ctx, seq, startAt);
+    duration = playFsk(ctx, seq, startAt, sources);
   } else {
-    duration = playBeepTokens(ctx, entry, startAt);
+    duration = playBeepTokens(ctx, entry, startAt, sources);
   }
   let stopped = false;
   const stop = () => {
@@ -114,7 +136,7 @@ export function playCodeAudio(model, entry) {
     for (const osc of sources) { try { osc.stop(); } catch {} }
     try { ctx.close(); } catch {}
   };
-  const timer = setTimeout(stop, duration + 80);
+  const timer = setTimeout(stop, duration + 150);
   return { duration, stop: () => { clearTimeout(timer); stop(); } };
 }
 

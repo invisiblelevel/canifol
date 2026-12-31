@@ -35,6 +35,7 @@ export const postcodes = {
     wildcard: '通配符代码无法播放——请选择精确代码。',
     cantPlay: '此信号没有音频——请使用灯光动画。',
     playHint: '声音在浏览器/WebView 中本地合成，无需录音文件。',
+    audioUnavailable: '音频不可用：WebView 未启动音频，请再次点击播放。',
     allCategories: '全部分类',
     showMore: '显示更多',
     license: 'Lenovo Smart-Beep: lenigma (MIT)',
@@ -43,7 +44,8 @@ export const postcodes = {
     noSignalForLed: 'LED 序列会在指示灯上播放。',
     total: '总计',
     bootNormal: '正常启动',
-    fskHint: '精确代码由 18 个 FSK 音调频率组成，不是蜂鸣次数。',
+    fskShort: 'FSK · 12 个音调',
+    fskHint: '紧凑 FSK 代码签名：START + 8 个代码半字节 + checksum + STOP。完整报文还包含时间戳。',
     beepHint: '长短音按间隔合成。',
     ledHint: '颜色和闪烁次数与所选代码对应。'
   }

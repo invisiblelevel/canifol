@@ -2,7 +2,7 @@
 
 A short, human-readable list of what changed.
 
-## 1.9.1 — Firmware / Dump Analyzers
+## 1.9.1 — Firmware / Dump Analyzers + POST Codes fixes
 
 **Firmware Lab analyzers (new)**
 
@@ -17,6 +17,11 @@ A short, human-readable list of what changed.
 - **UI** — the Analyzer modal opens from the Firmware header and right sidebar. Matching analyzers run automatically when a dump is opened; JEDEC lookup and logic CSV decoder are available inside the modal.
 - Localisation RU/EN/ZH for the analyzer UI.
 - 57 Rust library tests (6 new analyzer tests).
+
+**POST Codes fixes**
+- Fixed Smart-Beep audio on Android WebView/emulator: `playCodeAudio` is now async and waits for `AudioContext.resume()` to reach `running` before scheduling tones. Previously all tones could start at once after resume, producing an identical burst of noise for every code.
+- Smart-Beep playback now uses a compact 12-tone code signature (START + 4 ASCII code bytes + checksum + STOP), so different codes sound different from the first code tone; symbol duration is 180 ms with a 120 ms lead-in.
+- Larger typography across POST Codes (platform/models/chips/code list/meaning/actions/search) and larger SVG labels; screenshot refreshed.
 
 ## 1.9.0 — POST Codes
 

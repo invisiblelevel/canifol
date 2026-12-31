@@ -35,6 +35,7 @@ export const postcodes = {
     wildcard: 'Wildcard-код нельзя воспроизвести — выбери точный код.',
     cantPlay: 'Для этого сигнала нет аудиодорожки — используй световую анимацию.',
     playHint: 'Звук синтезируется локально в браузере/WebView — запись не нужна.',
+    audioUnavailable: 'Аудио недоступно: WebView не разрешил запуск звука. Тапни ещё раз.',
     allCategories: 'Все категории',
     showMore: 'Показать ещё',
     license: 'Lenovo Smart-Beep: lenigma (MIT)',
@@ -43,7 +44,8 @@ export const postcodes = {
     noSignalForLed: 'LED-последовательность будет показана на индикаторе.',
     total: 'всего',
     bootNormal: 'Нормальный запуск',
-    fskHint: 'Точный код передаётся 18 тоновыми частотами FSK — это не количество писков.',
+    fskShort: 'FSK · 12 тонов',
+    fskHint: 'Компактная FSK-подпись кода: START + 8 nibbles кода + checksum + STOP. Полное сообщение также содержит timestamp.',
     beepHint: 'Длинные и короткие сигналы синтезируются с интервалами.',
     ledHint: 'Цвета и количество вспышек соответствуют выбранному коду.'
   }
