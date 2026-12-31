@@ -34,7 +34,7 @@ export const postcodes = {
     playing: 'Playing…',
     wildcard: 'Wildcard codes cannot be played — choose an exact code.',
     cantPlay: 'This signal has no audio recording — use the light animation.',
-    playHint: 'Audio is synthesised locally in the browser/WebView — no recording needed.',
+    playHint: 'Audio is rendered locally as a WAV and played by the system audio player — no recording needed.',
     audioUnavailable: 'Audio unavailable: WebView did not start audio. Tap Play again.',
     allCategories: 'All categories',
     showMore: 'Show more',

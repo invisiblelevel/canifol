@@ -34,7 +34,7 @@ export const postcodes = {
     playing: '播放中…',
     wildcard: '通配符代码无法播放——请选择精确代码。',
     cantPlay: '此信号没有音频——请使用灯光动画。',
-    playHint: '声音在浏览器/WebView 中本地合成，无需录音文件。',
+    playHint: '声音在本地合成 WAV 并由系统音频播放器播放，无需录音文件。',
     audioUnavailable: '音频不可用：WebView 未启动音频，请再次点击播放。',
     allCategories: '全部分类',
     showMore: '显示更多',

@@ -19,8 +19,8 @@ A short, human-readable list of what changed.
 - 57 Rust library tests (6 new analyzer tests).
 
 **POST Codes fixes**
-- Fixed Smart-Beep audio on Android WebView/emulator: `playCodeAudio` is now async and waits for `AudioContext.resume()` to reach `running` before scheduling tones. Previously all tones could start at once after resume, producing an identical burst of noise for every code.
-- Smart-Beep playback now uses a compact 12-tone code signature (START + 4 ASCII code bytes + checksum + STOP), so different codes sound different from the first code tone; symbol duration is 180 ms with a 120 ms lead-in.
+- Fixed Smart-Beep audio on Android WebView/emulator: the complete clip is now rendered to a 16-bit mono WAV and played through an `HTMLAudioElement`. This removes Web Audio oscillator scheduling entirely (it could start all tones at once), so each code plays its own clip.
+- Smart-Beep playback uses a compact 12-tone code signature (START + 4 ASCII code bytes + checksum + STOP), so different codes sound different from the first code tone; symbol duration is 180 ms.
 - Larger typography across POST Codes (platform/models/chips/code list/meaning/actions/search) and larger SVG labels; screenshot refreshed.
 
 ## 1.9.0 — POST Codes
@@ -35,7 +35,7 @@ A short, human-readable list of what changed.
 - Laptop **LED blink codes**: Dell Latitude amber/white, HP Caps Lock/Num Lock and major.minor, MSI battery LED (community), ASUS ROG/TUF/VivoBook LED (community, explicitly unverified).
 - Search across all platforms, category filters, severity and confidence badges, repair steps and source links.
 - SVG signal visual: motherboard/laptop, Q-LED indicators, 7-segment POST display and LED animation.
-- Audio is synthesised locally with Web Audio API; LED sequences play as timed animation. Stop button cancels everything.
+- Audio is synthesised locally with WAV audio playback; LED sequences play as timed animation. Stop button cancels everything.
 - Localised RU/EN/ZH.
 
 **Documentation & landing**

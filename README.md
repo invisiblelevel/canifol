@@ -110,7 +110,7 @@ Most repair utilities do one thing. Canifol puts the tools you reach for **durin
 
 ### New in 1.9.1
 
-- **POST Codes audio + readability fix** — Smart-Beep now waits for the Web Audio context to start before scheduling tones, uses a compact 12-tone code signature (different for every code) and 180 ms symbols. POST Codes typography and SVG labels are enlarged for comfortable reading.
+- **POST Codes audio + readability fix** — Smart-Beep now waits for the WAV audio playback context to start before scheduling tones, uses a compact 12-tone code signature (different for every code) and 180 ms symbols. POST Codes typography and SVG labels are enlarged for comfortable reading.
 - **Firmware dump analyzers** — auto-detect eMMC/UFS EXT_CSD health, SPI NAND layout/bad blocks, DDR4/DDR5 SPD, SATA/NVMe SMART, USB/PCI descriptors, logic CSV (I2C, SPI, UART) and JEDEC ID lookup. Firmware Lab opens them in a dedicated Analyzer modal.
 - **POST Codes section** — desktop motherboards and laptops, manufacturers, models, 307 diagnostic codes with repair steps and source links. Lenovo Smart-Beep, beep patterns and LED sequences can be played directly in the app; desktop Q-LED/DEBUG LEDs are visualised.
 - **Voltage divider schematic** — Vin, R1, Vout, R2, GND with live values and ratio.
@@ -168,7 +168,7 @@ Copy `src-tauri/.env.example` to `src-tauri/.env` to add datasheet API keys. Pus
 
 ### Новое в 1.9.1
 
-- **POST-коды: исправлен звук и читаемость** — Smart-Beep теперь дожидается запуска Web Audio перед планированием тонов, использует компактную 12-тоновую подпись кода (у каждого кода своя) и длительность символа 180 мс. Шрифты и SVG-подписи в POST-кодах увеличены.
+- **POST-коды: исправлен звук и читаемость** — Smart-Beep рендерится в WAV и проигрывается системным аудиоэлементом (без планирования осцилляторов Web Audio), использует компактную 12-тоновую подпись кода (у каждого кода своя) и длительность символа 180 мс. Шрифты и SVG-подписи в POST-кодах увеличены.
 - **Анализаторы дампов** — автоопределение eMMC/UFS EXT_CSD health, SPI NAND layout/bad blocks, DDR4/DDR5 SPD, SATA/NVMe SMART, USB/PCI descriptors, логических CSV (I2C, SPI, UART) и поиск JEDEC ID. Firmware Lab открывает их в отдельном окне «Анализаторы».
 - **Раздел POST-коды** — настольные платы и ноутбуки, производители, модели, 307 диагностических кодов с действиями и ссылками на источники. Lenovo Smart-Beep, beep-паттерны и LED-последовательности воспроизводятся прямо в приложении; Q-LED / Debug LED визуализируются.
 - **Схема делителя напряжения** — Vin, R1, Vout, R2, GND с живыми значениями и коэффициентом.
@@ -226,7 +226,7 @@ npm run tauri android build -- --apk # APK Android
 
 ### 1.9.1 新功能
 
-- **POST 代码声音与可读性修复** — Smart-Beep 现在等待 Web Audio 启动后再调度音调，使用紧凑的 12 音调代码签名（每个代码不同），每个符号 180 ms。POST 代码的字体和 SVG 标签已放大。
+- **POST 代码声音与可读性修复** — Smart-Beep 现在渲染为 WAV 并由系统音频元素播放（不进行 Web Audio 振荡器调度），使用紧凑的 12 音调代码签名（每个代码不同），每个符号 180 ms。POST 代码的字体和 SVG 标签已放大。
 - **固件转储分析器** — 自动识别 eMMC/UFS CID/CSD/EXT_CSD 健康、SPI NAND 布局/坏块、DDR4/DDR5 SPD、SATA/NVMe SMART、USB/PCI 描述符、逻辑分析 CSV（I2C、SPI、UART）和 JEDEC ID 查询。Firmware Lab 在独立的“分析器”窗口中显示结果。
 - **POST 代码** — 台式主板和笔记本、厂商、型号、307 个诊断代码，包含处理步骤和来源链接。Lenovo Smart-Beep、蜂鸣模式和 LED 序列可直接在应用中播放；Q-LED / Debug LED 可视化显示。
 - **分压器原理图** — Vin、R1、Vout、R2、GND，实时显示数值和分压比。

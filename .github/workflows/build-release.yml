@@ -144,8 +144,8 @@ jobs:
             - 57 Rust library tests (6 new analyzer tests).
 
             **POST Codes fixes**
-            - Fixed Smart-Beep playback on Android WebView/emulator: playback now waits until AudioContext is actually running before scheduling. Previously tones were queued while the context was suspended and all started at once — the same burst of noise for every code.
-            - Smart-Beep now plays a compact code signature: START + 8 code nibbles + checksum + STOP. Every selected code is audibly different from the first code tone, with 180 ms per symbol (matching real recordings) and a 120 ms lead-in.
+            - Fixed Smart-Beep playback on Android WebView/emulator: the clip is now rendered to a 16-bit WAV and played by an HTMLAudioElement. No Web Audio clock or oscillator scheduling is involved, so different codes cannot collapse into the same burst of noise.
+            - Smart-Beep plays a compact code signature: START + 8 code nibbles + checksum + STOP. Every selected code is audibly different from the first code tone, with 180 ms per symbol (matching real recordings).
             - Enlarged typography across POST Codes: platform cards, model cards, code list, meanings, repair steps, search results and SVG labels. Minimum body text is now 14–16 px instead of 10–11 px.
             - Refreshed the POST Codes screenshot used in README and the GitHub landing page.
 

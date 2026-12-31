@@ -1,9 +1,14 @@
-// Sound and LED playback helpers for the POST-code reference.
-// No audio is bundled: patterns are synthesised locally with Web Audio.
+// Sound playback for the POST-code reference.
+// The whole clip is rendered to a small 16-bit mono WAV and played by the
+// platform's normal audio element.  We deliberately do NOT schedule dozens of
+// Web Audio oscillators: on several Android WebViews/emulators the audio clock
+// does not start when expected, so all oscillators begin together and every
+// code sounds like the same burst of noise.
 
 const FSK_FREQ = [800, 850, 900, 960, 1010, 1070, 1140, 1200, 1270, 1350, 1430, 1520, 1600, 1700, 1800, 1920];
 const FSK_START = 2050;
 const FSK_STOP = 730;
+const SAMPLE_RATE = 16000;
 
 /**
  * Lenovo Smart-Beep error-code message: START + date bytes + 4 ASCII bytes + checksum + STOP.
@@ -24,7 +29,7 @@ export function smartBeepNibbles(codeText, includeTimestamp = true) {
 
 export function canPlayAudio(model, entry) {
   if (!model || !entry) return false;
-  if (model.signal === 'smartbeep') return smartBeepNibbles(entry.code) !== null;
+  if (model.signal === 'smartbeep') return smartBeepNibbles(entry.code, false) !== null;
   if (model.signal === 'beep') return true;
   return false;
 }
@@ -45,99 +50,107 @@ function beepTokens(entry) {
   return tokens.length ? tokens : [{ type: 'short' }];
 }
 
-/** Schedule a beep pattern; returns duration in ms. */
-function playBeepTokens(ctx, entry, startAt, sources) {
-  const tokens = beepTokens(entry);
-  let t = startAt;
-  for (const token of tokens) {
-    const isLong = token.type === 'long';
-    const isContinuous = token.type === 'continuous';
-    const dur = isContinuous ? 1.8 : isLong ? 0.6 : 0.14;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'square';
-    osc.frequency.value = 880;
-    gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(0.09, t + 0.012);
-    gain.gain.setValueAtTime(0.09, t + Math.max(0.02, dur - 0.025));
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    osc.connect(gain).connect(ctx.destination);
-    osc.start(t);
-    osc.stop(t + dur + 0.01);
-    sources.push(osc);
-    t += dur + (isContinuous ? 0 : 0.16);
+function makeWav(samples) {
+  const dataBytes = samples.length * 2;
+  const buf = new ArrayBuffer(44 + dataBytes);
+  const view = new DataView(buf);
+  const put = (off, text) => { for (let i = 0; i < text.length; i++) view.setUint8(off + i, text.charCodeAt(i)); };
+  put(0, 'RIFF'); view.setUint32(4, 36 + dataBytes, true); put(8, 'WAVE');
+  put(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, SAMPLE_RATE, true); view.setUint32(28, SAMPLE_RATE * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+  put(36, 'data'); view.setUint32(40, dataBytes, true);
+  for (let i = 0; i < samples.length; i++) {
+    const v = Math.max(-1, Math.min(1, samples[i]));
+    view.setInt16(44 + i * 2, Math.round(v * 32767), true);
   }
-  return (t - startAt) * 1000;
+  return new Uint8Array(buf);
 }
 
-function playFsk(ctx, frequencies, startAt, sources) {
-  // Real Smart-Beep recordings hold each symbol for about 0.2 s. 0.18 s is
-  // still comfortably inside the decoder's 64 ms FFT window while staying
-  // musical instead of turning into a blur.
-  const step = 0.18;
-  let t = startAt;
-  for (const hz of frequencies) {
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.value = hz;
-    gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(0.12, t + 0.012);
-    gain.gain.setValueAtTime(0.12, t + step - 0.022);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + step - 0.004);
-    osc.connect(gain).connect(ctx.destination);
-    osc.start(t);
-    osc.stop(t + step);
-    sources.push(osc);
-    t += step;
+function toBase64(bytes) {
+  let binary = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
   }
-  return (t - startAt) * 1000;
+  return btoa(binary);
+}
+
+function addTone(out, freq, seconds, gain, shape = 'sine') {
+  const n = Math.round(seconds * SAMPLE_RATE);
+  const fade = Math.max(1, Math.round(0.006 * SAMPLE_RATE));
+  for (let i = 0; i < n; i++) {
+    const t = i / SAMPLE_RATE;
+    const env = Math.min(1, i / fade, (n - 1 - i) / fade);
+    let wave;
+    if (shape === 'square') {
+      wave = Math.sin(2 * Math.PI * freq * t) >= 0 ? 1 : -1;
+    } else {
+      wave = Math.sin(2 * Math.PI * freq * t);
+    }
+    out.push(wave * gain * env);
+  }
+}
+function addSilence(out, seconds) {
+  const n = Math.round(seconds * SAMPLE_RATE);
+  for (let i = 0; i < n; i++) out.push(0);
+}
+
+/** Render the complete code to a WAV data URL. No audio hardware is needed here. */
+export function buildCodeWav(model, entry) {
+  if (!model || !entry) return null;
+  const samples = [];
+  addSilence(samples, 0.03);
+  if (model.signal === 'smartbeep') {
+    const seq = smartBeepNibbles(entry.code, false);
+    if (!seq) return null;
+    for (const hz of seq) addTone(samples, hz, 0.18, 0.34, 'sine');
+  } else if (model.signal === 'beep') {
+    for (const token of beepTokens(entry)) {
+      const dur = token.type === 'long' ? 0.6 : token.type === 'continuous' ? 1.8 : 0.14;
+      addTone(samples, 880, dur, 0.25, 'square');
+      if (token.type !== 'continuous') addSilence(samples, 0.16);
+    }
+  } else {
+    return null;
+  }
+  addSilence(samples, 0.03);
+  const wav = makeWav(samples);
+  return { url: `data:audio/wav;base64,${toBase64(wav)}`, duration: (samples.length / SAMPLE_RATE) * 1000 };
 }
 
 /**
- * Play a code. Returns a promise of { duration, stop() }.
- * The context MUST be resumed (and actually reach "running") before scheduling:
- * on Android WebView/emulator resume() can take >40 ms. Scheduling tones against
- * a still-suspended context made every tone start at once after resume — one
- * identical burst of noise for every code.
+ * Play a code via a single HTMLAudioElement. Returns a promise of
+ * { duration, stop() }. `audio.play()` is invoked synchronously before the
+ * first await, which keeps the user-gesture autoplay permission intact.
  */
 export async function playCodeAudio(model, entry) {
   if (!canPlayAudio(model, entry)) return null;
-  const AudioCtor = window.AudioContext || window.webkitAudioContext;
-  if (!AudioCtor) return null;
-  const ctx = new AudioCtor();
-  try {
-    await Promise.race([
-      Promise.resolve(ctx.resume?.()).catch(() => {}),
-      new Promise((resolve) => setTimeout(resolve, 700))
-    ]);
-  } catch {}
-  if (ctx.state !== 'running') {
-    await new Promise((resolve) => setTimeout(resolve, 80));
-  }
-  if (ctx.state !== 'running') {
-    try { await ctx.close(); } catch {}
-    return null;
-  }
-  const startAt = ctx.currentTime + 0.12;
-  let duration = 0;
-  const sources = [];
-  if (model.signal === 'smartbeep') {
-    const seq = smartBeepNibbles(entry.code, false);
-    if (!seq) { ctx.close(); return null; }
-    duration = playFsk(ctx, seq, startAt, sources);
-  } else {
-    duration = playBeepTokens(ctx, entry, startAt, sources);
-  }
+  const clip = buildCodeWav(model, entry);
+  if (!clip) return null;
+  const audio = new Audio();
+  audio.preload = 'auto';
+  audio.volume = 1;
+  audio.src = clip.url;
+  // Attach to the DOM: some Android WebViews only drive attached media elements.
+  audio.style.display = 'none';
+  document.body.appendChild(audio);
   let stopped = false;
-  const stop = () => {
+  const cleanup = () => {
     if (stopped) return;
     stopped = true;
-    for (const osc of sources) { try { osc.stop(); } catch {} }
-    try { ctx.close(); } catch {}
+    try { audio.pause(); audio.removeAttribute('src'); audio.load(); } catch {}
+    audio.remove();
   };
-  const timer = setTimeout(stop, duration + 150);
-  return { duration, stop: () => { clearTimeout(timer); stop(); } };
+  const timer = setTimeout(cleanup, clip.duration + 120);
+  const stop = () => { clearTimeout(timer); cleanup(); };
+  audio.addEventListener('ended', () => { clearTimeout(timer); cleanup(); });
+  try {
+    await audio.play();
+  } catch (err) {
+    stop();
+    throw err;
+  }
+  return { duration: clip.duration, stop };
 }
 
 /** LED sequence for a code: [{color,count}] or a single indicator for Q-LED. */
